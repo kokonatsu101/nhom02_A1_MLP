@@ -13,8 +13,8 @@ README hiện hướng dẫn chuẩn bị môi trường, nhận baseline và th
 | Thành viên | MSSV | Phần phụ trách |
 |---|---|---|
 | TV1 | 24110106 | Baseline FP32 chung và phương án FP16 |
-| TV2 | [24110014] | INT8 đối xứng per-tensor |
-| TV3 | [24110043] | BF16 |
+| TV2 | 24110014 | INT8 đối xứng per-tensor |
+| TV3 | 24110043 | BF16 |
 
 Mỗi thành viên phụ trách dự đoán, module, kiểm thử, đo chỉ số và thí nghiệm can thiệp của phương án mình.
 

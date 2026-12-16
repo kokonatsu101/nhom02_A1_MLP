@@ -17,8 +17,7 @@ Các nhiệm vụ và deadline tiếp theo sẽ được cập nhật sau.
 | TV2 | [Nguyễn Thị Huệ Giang] | [24110014] | INT8 đối xứng per-tensor |
 | TV3 | [Lâm Hà Quỳnh Như] | [24110043] | BF16 |
 
-Mỗi thành viên chịu trách nhiệm về mã nguồn, kiểm thử, số liệu
-và giải thích số học của phương án mình phụ trách.
+Mỗi thành viên chịu trách nhiệm về mã nguồn, kiểm thử, số liệu và giải thích số học của phương án mình phụ trách.
 
 ## 2. Bước 1 — Chuẩn bị baseline FP32
 
