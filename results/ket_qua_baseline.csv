@@ -1,0 +1,2 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+FP32,MLP-CIFAR10,250,0,0.7867533,14709202,nguoi_phu_trach=24110106; acc_pct=57.70999789; loss=1.241517544; time_std=0.3556471379; repeats=5; seed=0; nhiem_vu=doi_chung_sai_so=0

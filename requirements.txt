@@ -1,0 +1,8 @@
+# Ghim phien ban: SAU KHI cai xong tren may that, chay `pip freeze | findstr /i "torch numpy scipy yaml pytest"`
+# va cap nhat dung phien ban thuc te (bao cao phai ghi cung phien ban nay).
+torch==2.5.1
+torchvision==0.20.1
+numpy==1.26.4
+scipy==1.13.1
+PyYAML==6.0.2
+pytest==8.3.3

@@ -1,0 +1,27 @@
+# Môi trường và cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Chỉ đưa tài liệu dữ liệu lên Git
+data/*
+!data/README.md
+
+# Chỉ đưa checkpoint FP32 chung lên Git
+models/*
+!models/mlp_fp32.pt
+!models/mlp_fp32.sha256
+!models/mlp_fp32.training.json
+
+# Chỉ đưa baseline FP32 lên Git
+results/*
+!results/.gitkeep
+!results/y_fp32.npy
+!results/baseline_fp32.json
+!results/ket_qua_baseline.csv
+
+*.zip
+*.tar.gz
+*.tmp

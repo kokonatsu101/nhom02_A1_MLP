@@ -1,0 +1,40 @@
+{
+  "official": true,
+  "n_images": 10000,
+  "logits_shape": [
+    10000,
+    10
+  ],
+  "accuracy_pct": 57.70999789237976,
+  "cross_entropy_loss": 1.2415175437927246,
+  "logits_sha256": "bece7573d03dbd9bd65d9094a5f7d832e59bf53ebc3188afb558de5eedfbc9b8",
+  "labels_sha256": "cbb7365de8ed11f05cc4c3a1e7f78144127c5e851efd83762fb18202461230bb",
+  "checkpoint_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
+  "data_cfg": {
+    "n_test": 10000,
+    "mean": [
+      0.4914,
+      0.4822,
+      0.4465
+    ],
+    "std": [
+      0.247,
+      0.2435,
+      0.2616
+    ],
+    "num_classes": 10,
+    "arch": "mlp",
+    "hidden": [
+      1024,
+      512
+    ]
+  },
+  "moi_truong": {
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "python": "3.12.3",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "num_threads": 4
+  }
+}
