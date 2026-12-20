@@ -120,3 +120,9 @@ tv3:
   bf16_checkpoint: models/mlp_bf16.pt
   ket_qua_csv: results/ket_qua_bf16.csv
   do_thoi_gian_fp32_cung_may: true
+  # T4: do thoi gian BF16 va FP32 theo so anh N (>= 4 co), hoi quy log-log lay do doc + khoang tin cay.
+  do_phuc_tap:
+    sizes: [250, 500, 1000, 2000, 4000]
+    repeats: 3
+    do_tin_cay: 0.95
+    include_in_run: true
