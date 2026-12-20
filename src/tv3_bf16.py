@@ -1,7 +1,9 @@
 """Phuong an BF16 cho MLP 3072-1024-512-10 (TV3, MSSV: 24110043).
 
-Buoc 2.2 + Buoc 3 (10.000 anh test): python -m src.tv3_bf16 --mode basic
-Buoc 4 (alpha*W, luoi chung can_thiep): python -m src.tv3_bf16 --mode can_thiep"""
+Buoc 2.2 + Buoc 3 (10.000 anh test)   : python -m src.tv3_bf16 --mode basic
+Buoc 4 (alpha*W, luoi chung can_thiep): python -m src.tv3_bf16 --mode can_thiep
+Do phuc tap T4 (thoi gian theo N)     : python -m src.tv3_bf16 --mode do_phuc_tap
+"""
 
 from __future__ import annotations
 
@@ -84,8 +86,10 @@ def nap_checkpoint(path: Path, num_classes: int = 10, hidden=(1024, 512)) -> nn.
 def tach_sai_so_tensor(w: torch.Tensor, dtype: torch.dtype) -> dict:
     """Ep tensor FP32 `w` sang dtype va TACH sai so thanh 3 nguon (tinh bang float64):
 
-    - cat bien tren: phan tu |w| > max  -> sai so cua phien ban bao hoa sat(w) = clamp(w, +-max);
-      phep ep IEEE that su cho Inf (dem n_tran).
+    - cat bien tren: phan tu |w| >= nguong_inf (phep ep IEEE that su cho Inf, dem n_tran)
+      -> sai so cua phien ban bao hoa sat(w) = clamp(w, +-max).
+      Phan tu max < |w| < nguong_inf van lam tron ve +-max (huu han) -> tinh la lam tron,
+      khop cast_error_split cua TV1.
     - duoi tran   : phan tu 0 < |w| < tiny (so chuan nho nhat) -> mat bit co nghia hoac ve 0.
     - lam tron    : moi phan tu con lai (nam trong dai chuan).
     Tong binh phuong ba phan = binh phuong sai so cua fl(sat(w)) (cac tap roi nhau).
@@ -99,12 +103,12 @@ def tach_sai_so_tensor(w: torch.Tensor, dtype: torch.dtype) -> dict:
     q_sat = sat.to(dtype).double().flatten()
     sat64 = sat.double().flatten()
     a = w64.abs()
-    tren = a > info["max"]
+    tren = a >= info["nguong_inf"]
     duoi = (a > 0) & (a < info["tiny"])
     chuan = ~tren & ~duoi
     e_cat = float(torch.linalg.vector_norm((sat64 - w64)[tren])) if tren.any() else 0.0
     e_duoi = float(torch.linalg.vector_norm((q_sat - w64)[duoi])) if duoi.any() else 0.0
-    d_tron = (q_sat - sat64)[chuan]
+    d_tron = (q_sat - w64)[chuan]
     e_tron = float(torch.linalg.vector_norm(d_tron)) if chuan.any() else 0.0
     with np.errstate(divide="ignore", invalid="ignore"):
         rel = (d_tron.abs() / a[chuan]).nan_to_num(0.0)
@@ -165,6 +169,7 @@ def dieu_kien_may() -> dict:
         "cpu_co_amx_bf16": co("amx_bf16"),
         "cpu_co_avx512_fp16": co("avx512_fp16"),
         "mkldnn_bf16_ho_tro": bool(torch.ops.mkldnn._is_mkldnn_bf16_supported()),
+        "torch_cpu_capability": torch.backends.cpu.get_cpu_capability(),   # vd AVX2 / AVX512 / DEFAULT
         "torch_num_threads": torch.get_num_threads(),
         "ghi_chu_may": "Co lenh CPU doc tu /proc/cpuinfo; None = khong xac dinh duoc (vi du Windows), "
                        "khi do dua vao mkldnn_bf16_ho_tro. Neu chay trong may ao thi CPU la vCPU.",
@@ -269,9 +274,81 @@ def run(cfg: dict) -> list[dict]:
     }
     (out_dir / f"tv3_dieu_kien_do_{mssv}.json").write_text(
         json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    if C.sha256_file(fp32_path) != sha_truoc:       # kiem tra lai sau khi do va ghi xong
+        raise RuntimeError("Checkpoint FP32 bi thay doi trong luc chay!")
+    if t3.get("do_phuc_tap", {}).get("include_in_run", False):
+        run_do_phuc_tap(cfg)                         # T4: de run_all.py sinh lai duoc tu mot lenh
     print(f"[tv3_bf16] BF16: acc={res['acc']:.2f}%  loss={res['loss']:.6f}  L2={err['l2']:.6g}  "
           f"time={res['time_median']:.3f}s  size={size} byte  nonfinite={res['n_nonfinite']}")
     return rows[:1]          # run_all chi nhan dong BF16; dong FP32 doi chung chi nam trong ket_qua_bf16.csv
+
+
+# Do phuc tap (T4): thoi gian theo so anh N, do doc log-log co khoang tin cay
+def hoi_quy_log_log(n, t, do_tin_cay: float = 0.95) -> dict:
+    """log t = a + b log N (binh phuong toi thieu); khoang tin cay cua b theo phan phoi t (bac tu do n-2)."""
+    from scipy import stats
+    x = np.log(np.asarray(n, dtype=np.float64))
+    yv = np.log(np.asarray(t, dtype=np.float64))
+    if len(x) < 3:
+        raise ValueError("Can it nhat 3 co N (khuyen nghi >= 4) de co khoang tin cay")
+    A = np.column_stack([np.ones_like(x), x])
+    (a, b), *_ = np.linalg.lstsq(A, yv, rcond=None)
+    du = yv - (a + b * x)
+    bac_tu_do = len(x) - 2
+    s2 = float(du @ du) / bac_tu_do
+    se_b = float(np.sqrt(s2 / np.sum((x - x.mean()) ** 2)))
+    tq = float(stats.t.ppf(0.5 + do_tin_cay / 2, bac_tu_do))
+    return {"do_doc": float(b), "he_so_chan": float(a), "se_do_doc": se_b,
+            "do_doc_ci": [float(b - tq * se_b), float(b + tq * se_b)], "do_tin_cay": do_tin_cay,
+            "bac_tu_do": bac_tu_do}
+
+
+def run_do_phuc_tap(cfg: dict) -> list[dict]:
+    """Do thoi gian BF16 va FP32 (cung may, cung tien trinh) o cac co N trong tv3.do_phuc_tap.sizes;
+    moi co lay N anh dau cua tap test, median cua `repeats` lan; hoi quy log-log tung dinh dang."""
+    C.setup(cfg)
+    ev, t3 = cfg["eval"], cfg["tv3"]
+    dp, mssv = t3["do_phuc_tap"], t3["mssv"]
+    sizes = sorted(int(s) for s in dp["sizes"])
+    if len(sizes) < 4:
+        raise ValueError("Can >= 4 co N cho do phuc tap")
+    x, y, _ = B.load_reference(cfg)
+    if sizes[-1] > len(y):
+        raise ValueError(f"Co N lon nhat {sizes[-1]} > so anh {len(y)}")
+    m32 = C.load_fp32_model(cfg)
+    fp32_path = C.resolve(cfg["model"]["fp32_checkpoint"])
+    sha = C.sha256_file(fp32_path)
+    m16 = chuyen_bf16(m32)
+    kiem_tra_dtype(m16, DTYPE, huu_han=True)
+    rows, tom_tat = [], []
+    for ten, mdl, dty in (("FP32", m32, torch.float32), (TEN, m16, DTYPE)):
+        med = []
+        for n in sizes:
+            r = C.evaluate(mdl, x[:n], y[:n], input_dtype=dty, batch_size=min(ev["batch_size"], n),
+                           repeats=int(dp["repeats"]), warmup_batches=ev["warmup_batches"])
+            med.append(r["time_median"])
+            rows.append({"dinh_dang": ten, "n_anh": n, "time_median": r["time_median"],
+                         "time_std_ddof0": r["time_std"], "ms_moi_anh": 1000 * r["time_median"] / n,
+                         "times": "|".join(format(t, ".6f") for t in r["times"])})
+        hq = hoi_quy_log_log(sizes, med, float(dp.get("do_tin_cay", 0.95)))
+        tom_tat.append({"dinh_dang": ten, **hq})
+        print(f"[tv3 do_phuc_tap] {ten}: do doc={hq['do_doc']:.3f}  CI{int(100 * hq['do_tin_cay'])}%="
+              f"[{hq['do_doc_ci'][0]:.3f}, {hq['do_doc_ci'][1]:.3f}]", flush=True)
+    if C.sha256_file(fp32_path) != sha:
+        raise RuntimeError("Checkpoint FP32 bi thay doi!")
+    out = C.resolve(cfg["paths"]["results_dir"])
+    with open(out / f"tv3_do_phuc_tap_{mssv}.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: C._fmt(v) for k, v in r.items()})
+    (out / f"tv3_do_phuc_tap_{mssv}.json").write_text(json.dumps({
+        "nguoi_phu_trach": mssv, "sizes": sizes, "repeats": int(dp["repeats"]),
+        "cach_chon_anh": "N anh dau tien cua tap test, cung thu tu va chuan hoa voi baseline",
+        "mo_hinh": "log(t) = a + b*log(N); b ~ 1 nghia la thoi gian tang tuyen tinh theo N",
+        "hoi_quy": tom_tat, "may": dieu_kien_may(), "dieu_kien_do": ev},
+        indent=2, ensure_ascii=False), encoding="utf-8")
+    return tom_tat
 
 
 #Nhan alpha*W
@@ -419,10 +496,12 @@ def run_can_thiep(cfg: dict) -> list[dict]:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config.yaml")
-    ap.add_argument("--mode", choices=["basic", "can_thiep"], default="basic")
+    ap.add_argument("--mode", choices=["basic", "can_thiep", "do_phuc_tap"], default="basic")
     a = ap.parse_args()
     cfg = C.load_config(a.config)
     if a.mode == "basic":
         run(cfg)
+    elif a.mode == "do_phuc_tap":
+        run_do_phuc_tap(cfg)
     else:
         run_can_thiep(cfg)
