@@ -121,6 +121,7 @@ def test_nhan_alpha_khong_cong_don():
     assert torch.allclose(m1.net[5].weight, 10 * m.net[5].weight)
     assert torch.equal(m1.net[3].weight, m.net[3].weight)
 
+
 def test_luoi_chung_chua_cac_muc_tv1():
     """Luoi chung trong config.yaml -> can_thiep chua du cac muc scales cua TV1 (1, 10, 100, 1000)."""
     cfg = C.load_config()
@@ -128,6 +129,7 @@ def test_luoi_chung_chua_cac_muc_tv1():
     for a in (1.0, 10.0, 100.0, 1000.0):
         assert any(abs(x - a) <= 1e-9 * a for x in g)
     assert g == sorted(g) and len(g) == len(set(g))
+
 
 def test_dieu_kien_may_khong_doan_co_cpu(monkeypatch):
     """Khong doc duoc /proc/cpuinfo (vi du Windows) -> co lenh CPU la None, khong phai False."""
@@ -137,3 +139,24 @@ def test_dieu_kien_may_khong_doan_co_cpu(monkeypatch):
     d = T.dieu_kien_may()
     assert d["cpu_co_avx512_bf16"] is None and d["cpu_co_amx_bf16"] is None
     assert d["cpu"]
+
+
+def test_bien_65504_den_65520_la_lam_tron_khong_phai_cat_bien():
+    """FP16: 65510 lam tron ve 65504 (huu han) -> sai so LAM TRON 6; 65530 >= 65520 -> Inf -> CAT BIEN 26.
+    Khop cast_error_split cua TV1."""
+    w = torch.tensor([65510.0, 65530.0, 1.0])
+    s = T.tach_sai_so_tensor(w, torch.float16)
+    assert s["n_tran_inf"] == 1
+    assert s["e_cat_bien"] == pytest.approx(26.0, rel=1e-9)
+    assert s["e_lam_tron"] == pytest.approx(6.0, rel=1e-9)
+
+
+def test_hoi_quy_log_log_tinh_tay():
+    """t = 2e-3 * N^1 (chinh xac) -> do doc 1, khoang tin cay suy bien quanh 1; du lieu nhieu -> CI chua do doc."""
+    n = [250, 500, 1000, 2000, 4000]
+    hq = T.hoi_quy_log_log(n, [2e-3 * k for k in n])
+    assert hq["do_doc"] == pytest.approx(1.0, abs=1e-9)
+    assert hq["do_doc_ci"][0] == pytest.approx(1.0, abs=1e-6) and hq["do_doc_ci"][1] == pytest.approx(1.0, abs=1e-6)
+    hq2 = T.hoi_quy_log_log(n, [2e-3 * k * f for k, f in zip(n, [1.05, 0.97, 1.02, 0.99, 1.01])])
+    lo, hi = hq2["do_doc_ci"]
+    assert lo < hq2["do_doc"] < hi and lo < 1.0 < hi and hq2["bac_tu_do"] == 3
