@@ -4,6 +4,8 @@ Buoc 3 (chinh thuc, 10.000 anh test):
     python -m src.tv2_int8 --mode basic
 Buoc 4 (chen ngoai lai, 10.000 anh test, 3 tensor net.1/net.3/net.5.weight):
     python -m src.tv2_int8 --mode outlier
+Do do phuc tap (T4: thoi gian theo N = 625..10.000 anh, hoi quy log-log, khoang tin cay 95%):
+    python -m src.tv2_int8 --mode complexity
 Ca Buoc 3 va Buoc 4 co dinh tren DU 10.000 anh test (khong dung tap con); thieu anh thi bao loi.
 (--mode la tuy chon rieng cua module MLP nay, khong ke thua tu ban ResNet.)
 
@@ -301,17 +303,42 @@ def mo_hinh_kernel_int8(ck: dict, engine: str | None = None) -> nn.Module:
 
 
 # ----------------------------------------------------------------- dieu kien do
+def _cpu_tu_registry_windows() -> str:
+    """Ten CPU tren Windows (khong co /proc/cpuinfo). Khong doc duoc -> chuoi rong."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+            return str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
+    except Exception:
+        return ""
+
+
 def dieu_kien_may() -> dict:
-    flags, model_name = "", ""
+    """Thong tin may do. Co CPU (VNNI/AMX) chi doc duoc tu /proc/cpuinfo (Linux); tren Windows/macOS
+    khong doc duoc thi ghi None (KHONG ghi False), kem muc tap lenh PyTorch thuc su dung
+    (torch.backends.cpu.get_cpu_capability(), vd "AVX2", "AVX512")."""
+    flags, model_name, nguon_co = None, "", "khong_doc_duoc"
     try:
         with open("/proc/cpuinfo", encoding="utf-8") as f:
             txt = f.read()
         model_name = next((l.split(":", 1)[1].strip() for l in txt.splitlines()
                            if l.startswith("model name")), "")
-        flags = next((l.split(":", 1)[1] for l in txt.splitlines() if l.startswith("flags")), "")
+        dong = next((l.split(":", 1)[1] for l in txt.splitlines() if l.startswith("flags")), None)
+        if dong is not None:
+            flags, nguon_co = set(dong.split()), "/proc/cpuinfo"
     except OSError:
-        model_name = platform.processor()
-    fl = set(flags.split())
+        pass
+    if not model_name and platform.system() == "Windows":
+        model_name = _cpu_tu_registry_windows()
+    try:
+        cap = torch.backends.cpu.get_cpu_capability()
+    except Exception:
+        cap = None
+
+    def co(ten):
+        return None if flags is None else (ten in flags)
+
     return {
         "cpu": model_name or platform.processor(),
         "so_cpu_logic": os.cpu_count(),
@@ -319,13 +346,16 @@ def dieu_kien_may() -> dict:
         "python": platform.python_version(),
         "torch": torch.__version__,
         "numpy": np.__version__,
-        "cpu_co_avx512_vnni": "avx512_vnni" in fl,
-        "cpu_co_avx_vnni": "avx_vnni" in fl,
-        "cpu_co_amx_int8": "amx_int8" in fl,
+        "cpu_co_avx512_vnni": co("avx512_vnni"),
+        "cpu_co_avx_vnni": co("avx_vnni"),
+        "cpu_co_amx_int8": co("amx_int8"),
+        "nguon_co_cpu": nguon_co,
+        "torch_cpu_capability": cap,
         "quantized_engine": torch.backends.quantized.engine,
         "quantized_engines_ho_tro": list(torch.backends.quantized.supported_engines),
         "torch_num_threads": torch.get_num_threads(),
-        "ghi_chu_may": "Ghi tu dong tu /proc/cpuinfo va thu vien; neu chay trong may ao thi CPU la vCPU.",
+        "ghi_chu_may": "Co VNNI/AMX = None nghia la khong doc duoc (vd Windows), khong phai CPU khong co. "
+                       "torch_cpu_capability la muc tap lenh PyTorch dung. Chay trong may ao thi CPU la vCPU.",
     }
 
 
@@ -759,14 +789,82 @@ def run_ngoai_lai(cfg: dict) -> list[dict]:
     return tom_tat
 
 
+# =================================================================== DO DO PHUC TAP (T4)
+def run_do_phuc_tap(cfg: dict) -> list[dict]:
+    """Do thoi gian suy luan theo so anh N (>= 4 co) cho INT8 mo phong va INT8 kernel (kem FP32 cung may
+    de doi chieu) bang C.time_scaling, roi hoi quy log-log bang C.loglog_slope (giong TV1):
+    log10 t = a + p*log10 N tren MOI lan do, khoang tin cay cua p theo phan phoi t."""
+    C.setup(cfg)
+    ev, t2 = cfg["eval"], cfg["tv2"]
+    dp = t2.get("do_phuc_tap", {})
+    mssv = t2["mssv"]
+    ns = [int(v) for v in dp.get("kich_co_n", [625, 1250, 2500, 5000, 10000])]
+    if len(ns) < 4:
+        raise ValueError("Can it nhat 4 co N.")
+    muc = float(dp.get("muc_tin_cay", 0.95))
+    repeats = int(dp.get("repeats", ev["repeats"]))
+    bs = ev["batch_size"]
+    x, y, _ = B.load_reference(cfg)
+    m32 = C.load_fp32_model(cfg)
+    fp32_path = C.resolve(cfg["model"]["fp32_checkpoint"])
+    sha = C.sha256_file(fp32_path)
+    flops_anh = C.matmul_flops_per_image(m32)                  # 2*sum(in*out), nhu nhau moi phuong an
+    ck = tao_checkpoint(m32, tuple(cfg["model"].get("hidden", (1024, 512))), cfg["model"]["num_classes"],
+                        mssv, sha, tuple(t2.get("tensors", TENSOR_MAC_DINH)))
+    mo_hinh = {"FP32": m32, TEN: mo_hinh_tu_checkpoint(ck),
+               "INT8_kernel_dong": mo_hinh_kernel_int8(ck, t2.get("quantized_engine"))}
+
+    chi_tiet, tom_tat = [], []
+    for ten, mdl in mo_hinh.items():
+        pts = C.time_scaling(mdl, x, input_dtype=torch.float32, sizes=ns, repeats=repeats,
+                             batch_size=bs, warmup_batches=ev["warmup_batches"])
+        for pt in pts:
+            chi_tiet.append({"phuong_an": ten, "n_anh": pt["n"], "time_median_s": pt["time_median"],
+                             "time_std_ddof0": float(np.std(pt["times"])),
+                             "times": "|".join(f"{v:.6f}" for v in pt["times"]),
+                             "gflop_moi_giay": flops_anh * pt["n"] / pt["time_median"] / 1e9})
+            print(f"[tv2 do phuc tap] {ten:17s} N={pt['n']:5d}  median={pt['time_median']:.4f}s", flush=True)
+        hq = C.loglog_slope(pts, conf=muc)
+        t_max = pts[-1]["time_median"] if pts[-1]["n"] == max(ns) else \
+            next(pt["time_median"] for pt in pts if pt["n"] == max(ns))
+        tom_tat.append(C.make_row(
+            ten, bs, "", t_max, "",
+            C.note(nguoi_phu_trach=mssv, thi_nghiem="do_phuc_tap_loglog", kich_co_n="|".join(map(str, ns)),
+                   do_doc=hq["do_doc"], do_doc_ci=f"[{hq['ci_thap']:.4f}, {hq['ci_cao']:.4f}]",
+                   do_tin_cay=muc, sai_so_chuan=hq["sai_so_chuan"], so_diem=hq["so_diem"],
+                   so_kich_co=hq["so_kich_co"], repeats=repeats,
+                   gflop_moi_giay=flops_anh * max(ns) / t_max / 1e9,
+                   ham="C.time_scaling+C.loglog_slope",
+                   ghi_chu_cot_thoi_gian=f"thoi_gian_s = trung vi tai N = {max(ns)}")))
+        print(f"[tv2 do phuc tap] {ten}: do doc = {hq['do_doc']:.4f}  CI{int(muc*100)}% = "
+              f"[{hq['ci_thap']:.4f}, {hq['ci_cao']:.4f}]")
+
+    if C.sha256_file(fp32_path) != sha:
+        raise RuntimeError("Checkpoint FP32 bi thay doi trong luc chay!")
+    out_dir = C.resolve(cfg["paths"]["results_dir"])
+    _ghi_bang(out_dir / f"tv2_do_phuc_tap_{mssv}.csv", chi_tiet)
+    C.write_csv(out_dir / "ket_qua_int8_do_phuc_tap.csv", tom_tat)
+    (out_dir / f"tv2_do_phuc_tap_dieu_kien_{mssv}.json").write_text(json.dumps({
+        "nguoi_phu_trach": mssv,
+        "thoi_diem_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "may": dieu_kien_may(), "kich_co_n": ns, "batch_size": bs, "repeats": repeats,
+        "warmup_batches": ev["warmup_batches"], "do_tin_cay": muc, "flops_moi_anh": flops_anh,
+        "ghi_chu": "INT8 mo phong tinh bang FP32 sau giai luong tu; INT8_kernel_dong luong tu hoa dong ca activation.",
+    }, indent=2, ensure_ascii=False), encoding="utf-8")
+    return tom_tat
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config.yaml")
-    ap.add_argument("--mode", choices=["basic", "outlier"], default="basic",
-                    help="basic: Buoc 3 (do 4 chi so); outlier: Buoc 4 (chen ngoai lai)")
+    ap.add_argument("--mode", choices=["basic", "outlier", "complexity"], default="basic",
+                    help="basic: Buoc 3 (do 4 chi so); outlier: Buoc 4 (chen ngoai lai); "
+                         "complexity: do do phuc tap thoi gian theo N (hoi quy log-log)")
     a = ap.parse_args()
     cfg = C.load_config(a.config)
     if a.mode == "basic":
         run(cfg)
-    else:
+    elif a.mode == "outlier":
         run_ngoai_lai(cfg)
+    else:
+        run_do_phuc_tap(cfg)

@@ -158,3 +158,18 @@ def test_ngoai_lai_tang_scale_dung_k_lan_va_p99():
     z[0] = 1.0
     st = T.thong_ke_dai(z)
     assert st["p99_bang_0"] and st["ti_so_max_p99"] == float("inf")
+
+
+def test_dieu_kien_may_khong_doc_duoc_co_thi_ghi_none(monkeypatch):
+    import builtins
+    mo_goc = builtins.open
+
+    def mo_gia(path, *a, **k):
+        if str(path) == "/proc/cpuinfo":
+            raise OSError("khong co")
+        return mo_goc(path, *a, **k)
+    monkeypatch.setattr(builtins, "open", mo_gia)
+    d = T.dieu_kien_may()
+    assert d["cpu_co_avx512_vnni"] is None and d["cpu_co_avx_vnni"] is None and d["cpu_co_amx_int8"] is None
+    assert d["nguon_co_cpu"] == "khong_doc_duoc"
+    assert "torch_cpu_capability" in d
