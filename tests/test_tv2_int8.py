@@ -173,3 +173,20 @@ def test_dieu_kien_may_khong_doc_duoc_co_thi_ghi_none(monkeypatch):
     assert d["cpu_co_avx512_vnni"] is None and d["cpu_co_avx_vnni"] is None and d["cpu_co_amx_int8"] is None
     assert d["nguon_co_cpu"] == "khong_doc_duoc"
     assert "torch_cpu_capability" in d
+
+def test_loglog_slope_thoi_gian_tuyen_tinh_cho_do_doc_1():
+    """t = 0,002*N (tuyen tinh tuyet doi) -> C.loglog_slope phai ra do doc 1, khoang tin cay chua 1."""
+    ns = [625, 1250, 2500, 5000, 10000]
+    pts = [{"n": n, "times": [0.002 * n] * 3, "time_median": 0.002 * n} for n in ns]
+    hq = C.loglog_slope(pts, conf=0.95)
+    assert hq["do_doc"] == pytest.approx(1.0, abs=1e-9)
+    assert hq["ci_thap"] <= 1.0 + 1e-9 and hq["ci_cao"] >= 1.0 - 1e-9
+    assert hq["so_diem"] == 15 and hq["so_kich_co"] == 5
+
+
+def test_config_do_phuc_tap_dung_khoi_chung():
+    """run_do_phuc_tap chi doc khoi chung do_phuc_tap; khoi tv2 khong con do_phuc_tap rieng."""
+    cfg = C.load_config()
+    dc = cfg["do_phuc_tap"]
+    assert len(dc["kich_co_n"]) >= 4 and int(dc["repeats"]) >= 1 and 0 < float(dc["do_tin_cay"]) < 1
+    assert "do_phuc_tap" not in cfg["tv2"]

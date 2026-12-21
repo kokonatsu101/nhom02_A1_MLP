@@ -449,6 +449,14 @@ def run(cfg: dict) -> list[dict]:
         raise RuntimeError("Checkpoint FP32 bi thay doi trong luc chay!")
 
     res, err = ket_qua[TEN]
+    # T3: khoang tin cay bootstrap ghep cap cho hieu accuracy INT8 - FP32 (giong TV1).
+    # FP32 = logits baseline chinh thuc (results/y_fp32.npy); tham so lay tu tv1.bat_dinh va seed chung.
+    bd = cfg["tv1"]["bat_dinh"]
+    y_np = y.numpy()
+    bat_dinh = C.paired_bootstrap_acc_diff(res["logits"].argmax(1), ref.argmax(1), y_np,
+                                           n_boot=int(bd["n_boot"]), seed=int(cfg["seed"]),
+                                           conf=float(bd["do_tin_cay"]))
+    ci_txt = f"[{bat_dinh['ci_thap_pp']:.4f};{bat_dinh['ci_cao_pp']:.4f}]"
     acc32 = json.loads((C.resolve(cfg["paths"]["results_dir"]) / "baseline_fp32.json")
                        .read_text(encoding="utf-8"))["accuracy_pct"]
     times = lambda r: "|".join(format(t, ".6f") for t in r["times"])
@@ -457,7 +465,10 @@ def run(cfg: dict) -> list[dict]:
         C.note(nguoi_phu_trach=mssv, acc_pct=res["acc"], loss=res["loss"],
                accuracy_drop_pp=acc32 - res["acc"], l2_tuong_doi=err["l2_tuong_doi"],
                mse=err["mse"], cosine=err["cosine"], top1_agree_pct=err["top1_agree"],
-               n_logits_khong_huu_han=res["n_nonfinite"], times=times(res),
+               n_logits_khong_huu_han=res["n_nonfinite"],
+               acc_hieu_pp=bat_dinh["hieu_pp"], acc_hieu_ci95=ci_txt,
+               bootstrap_n_boot=bat_dinh["n_boot"], bootstrap_do_tin_cay=bat_dinh["do_tin_cay"],
+               times=times(res),
                time_std_ddof0=res["time_std"], repeats=ev["repeats"], n_anh=len(y),
                num_threads=ev["num_threads"], dau_vao="fp32", seed=cfg["seed"],
                luong_tu="chi_trong_so_Linear_per_tensor_doi_xung_s=max|W|/127",
@@ -509,6 +520,8 @@ def run(cfg: dict) -> list[dict]:
                             "ti_le_so_voi_fp32": size / C.file_size(fp32_path)},
         "scale": {ten: float(l["s"]) for ten, l in ck2["lop"].items()},
         "kernel_int8_loi": kernel_loi,
+        "khoang_tin_cay_hieu_accuracy_int8_tru_fp32": {**bat_dinh, "fp32_tham_chieu": "results/y_fp32.npy (baseline chinh thuc)",
+                                       "ham": "C.paired_bootstrap_acc_diff"},
         "ket_qua": {ten: {"acc_pct": r["acc"], "loss": r["loss"], "n_nonfinite": r["n_nonfinite"],
                           "times": r["times"], "time_median": r["time_median"],
                           "time_std_ddof0": r["time_std"], **e}
@@ -518,6 +531,10 @@ def run(cfg: dict) -> list[dict]:
         json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[tv2_int8] INT8: acc={res['acc']:.2f}%  loss={res['loss']:.6f}  L2={err['l2']:.6g}  "
           f"time={res['time_median']:.3f}s  size={size} byte  nonfinite={res['n_nonfinite']}")
+    print(f"[tv2_int8] Hieu accuracy INT8 - FP32 = {bat_dinh['hieu_pp']:+.4f} pp, "
+          f"CI95 [{bat_dinh['ci_thap_pp']:+.4f}; {bat_dinh['ci_cao_pp']:+.4f}] "
+          f"({bat_dinh['so_anh_a_dung_b_sai']} anh INT8 dung/FP32 sai, "
+          f"{bat_dinh['so_anh_a_sai_b_dung']} anh nguoc lai)")
     return rows[:1]          # run_all chi nhan dong INT8 chinh; cac dong doi chung nam trong ket_qua_int8.csv
 
 
@@ -793,16 +810,17 @@ def run_ngoai_lai(cfg: dict) -> list[dict]:
 def run_do_phuc_tap(cfg: dict) -> list[dict]:
     """Do thoi gian suy luan theo so anh N (>= 4 co) cho INT8 mo phong va INT8 kernel (kem FP32 cung may
     de doi chieu) bang C.time_scaling, roi hoi quy log-log bang C.loglog_slope (giong TV1):
-    log10 t = a + p*log10 N tren MOI lan do, khoang tin cay cua p theo phan phoi t."""
+    log10 t = a + p*log10 N tren MOI lan do, khoang tin cay cua p theo phan phoi t.
+    N, so lan do va do tin cay lay tu khoi chung cfg["do_phuc_tap"] (dung chung voi TV1, TV3)."""
     C.setup(cfg)
     ev, t2 = cfg["eval"], cfg["tv2"]
-    dp = t2.get("do_phuc_tap", {})
+    dc = cfg["do_phuc_tap"]
     mssv = t2["mssv"]
-    ns = [int(v) for v in dp.get("kich_co_n", [625, 1250, 2500, 5000, 10000])]
+    ns = [int(v) for v in dc["kich_co_n"]]
     if len(ns) < 4:
         raise ValueError("Can it nhat 4 co N.")
-    muc = float(dp.get("muc_tin_cay", 0.95))
-    repeats = int(dp.get("repeats", ev["repeats"]))
+    muc = float(dc["do_tin_cay"])
+    repeats = int(dc["repeats"])
     bs = ev["batch_size"]
     x, y, _ = B.load_reference(cfg)
     m32 = C.load_fp32_model(cfg)
@@ -830,7 +848,7 @@ def run_do_phuc_tap(cfg: dict) -> list[dict]:
         tom_tat.append(C.make_row(
             ten, bs, "", t_max, "",
             C.note(nguoi_phu_trach=mssv, thi_nghiem="do_phuc_tap_loglog", kich_co_n="|".join(map(str, ns)),
-                   do_doc=hq["do_doc"], do_doc_ci=f"[{hq['ci_thap']:.4f}, {hq['ci_cao']:.4f}]",
+                   do_doc=hq["do_doc"], do_doc_ci=f"[{hq['ci_thap']:.4f};{hq['ci_cao']:.4f}]",
                    do_tin_cay=muc, sai_so_chuan=hq["sai_so_chuan"], so_diem=hq["so_diem"],
                    so_kich_co=hq["so_kich_co"], repeats=repeats,
                    gflop_moi_giay=flops_anh * max(ns) / t_max / 1e9,
