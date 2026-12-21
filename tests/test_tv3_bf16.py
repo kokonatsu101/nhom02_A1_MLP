@@ -151,12 +151,10 @@ def test_bien_65504_den_65520_la_lam_tron_khong_phai_cat_bien():
     assert s["e_lam_tron"] == pytest.approx(6.0, rel=1e-9)
 
 
-def test_hoi_quy_log_log_tinh_tay():
-    """t = 2e-3 * N^1 (chinh xac) -> do doc 1, khoang tin cay suy bien quanh 1; du lieu nhieu -> CI chua do doc."""
-    n = [250, 500, 1000, 2000, 4000]
-    hq = T.hoi_quy_log_log(n, [2e-3 * k for k in n])
-    assert hq["do_doc"] == pytest.approx(1.0, abs=1e-9)
-    assert hq["do_doc_ci"][0] == pytest.approx(1.0, abs=1e-6) and hq["do_doc_ci"][1] == pytest.approx(1.0, abs=1e-6)
-    hq2 = T.hoi_quy_log_log(n, [2e-3 * k * f for k, f in zip(n, [1.05, 0.97, 1.02, 0.99, 1.01])])
-    lo, hi = hq2["do_doc_ci"]
-    assert lo < hq2["do_doc"] < hi and lo < 1.0 < hi and hq2["bac_tu_do"] == 3
+def test_do_doc_loglog_ham_chung():
+    """t = 0,002*N chinh xac (3 lan do moi co) -> C.loglog_slope cho do doc 1, khoang tin cay co ve 1."""
+    pts = [{"n": n, "times": [2e-3 * n] * 3} for n in (625, 1250, 2500, 5000, 10000)]
+    fit = C.loglog_slope(pts, conf=0.95)
+    assert fit["do_doc"] == pytest.approx(1.0, abs=1e-9)
+    assert fit["ci_thap"] == pytest.approx(1.0, abs=1e-6) and fit["ci_cao"] == pytest.approx(1.0, abs=1e-6)
+    assert fit["so_diem"] == 15 and fit["so_kich_co"] == 5
