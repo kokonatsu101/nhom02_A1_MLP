@@ -38,7 +38,7 @@ def thong_tin_dinh_dang(dtype: torch.dtype) -> dict:
     return {
         "p": p,
         "eps": float(fi.eps),           # 2^(1-p)
-        "u": 2.0 ** (-p),               # don vi lam tron        
+        "u": 2.0 ** (-p),               # don vi lam tron
         "max": float(fi.max),
         "tiny": float(fi.tiny),         # so chuan duong nho nhat
         "min_subnormal": float(fi.tiny) * float(fi.eps),
@@ -223,6 +223,15 @@ def run(cfg: dict) -> list[dict]:
         ket_qua[ten] = (res, err)
 
     res, err = ket_qua[TEN]
+
+    # T3: khoang tin cay bootstrap ghep cap cho hieu accuracy BF16 - FP32 (giong TV1, TV2).
+    # FP32 = logits baseline chinh thuc (results/y_fp32.npy); tham so lay tu tv1.bat_dinh va seed chung.
+    bd = cfg["tv1"]["bat_dinh"]
+    bat_dinh = C.paired_bootstrap_acc_diff(res["logits"].argmax(1), ref.argmax(1), y.numpy(),
+                                           n_boot=int(bd["n_boot"]), seed=int(cfg["seed"]),
+                                           conf=float(bd["do_tin_cay"]))
+    ci_txt = f"[{bat_dinh['ci_thap_pp']:.4f};{bat_dinh['ci_cao_pp']:.4f}]"
+
     acc32 = json.loads((C.resolve(cfg["paths"]["results_dir"]) / "baseline_fp32.json")
                        .read_text(encoding="utf-8"))["accuracy_pct"]
     rows = [C.make_row(
@@ -231,6 +240,8 @@ def run(cfg: dict) -> list[dict]:
                accuracy_drop_pp=acc32 - res["acc"], l2_tuong_doi=err["l2_tuong_doi"],
                mse=err["mse"], cosine=err["cosine"], top1_agree_pct=err["top1_agree"],
                n_logits_khong_huu_han=res["n_nonfinite"],
+               acc_hieu_pp=bat_dinh["hieu_pp"], acc_hieu_ci95=ci_txt,
+               bootstrap_n_boot=bat_dinh["n_boot"], bootstrap_do_tin_cay=bat_dinh["do_tin_cay"],
                times="|".join(format(t, ".6f") for t in res["times"]),
                time_std_ddof0=res["time_std"], repeats=ev["repeats"], n_anh=len(y),
                num_threads=ev["num_threads"], dau_vao="bf16", seed=cfg["seed"],
@@ -271,6 +282,9 @@ def run(cfg: dict) -> list[dict]:
                           "times": r["times"], "time_median": r["time_median"],
                           "time_std_ddof0": r["time_std"], **e}
                     for ten, (r, e) in ket_qua.items()},
+        "khoang_tin_cay_hieu_accuracy_bf16_tru_fp32": {
+            **bat_dinh, "fp32_tham_chieu": "results/y_fp32.npy (baseline chinh thuc)",
+            "ham": "C.paired_bootstrap_acc_diff"},
     }
     (out_dir / f"tv3_dieu_kien_do_{mssv}.json").write_text(
         json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -278,6 +292,10 @@ def run(cfg: dict) -> list[dict]:
         raise RuntimeError("Checkpoint FP32 bi thay doi trong luc chay!")
     print(f"[tv3_bf16] BF16: acc={res['acc']:.2f}%  loss={res['loss']:.6f}  L2={err['l2']:.6g}  "
           f"time={res['time_median']:.3f}s  size={size} byte  nonfinite={res['n_nonfinite']}")
+    print(f"[tv3_bf16] Hieu accuracy BF16 - FP32 = {bat_dinh['hieu_pp']:+.4f} pp, "
+          f"CI95 [{bat_dinh['ci_thap_pp']:+.4f}; {bat_dinh['ci_cao_pp']:+.4f}] "
+          f"({bat_dinh['so_anh_a_dung_b_sai']} anh BF16 dung/FP32 sai, "
+          f"{bat_dinh['so_anh_a_sai_b_dung']} anh nguoc lai)")
     return rows[:1]          # run_all chi nhan dong BF16; dong FP32 doi chung chi nam trong ket_qua_bf16.csv
 
 
