@@ -158,3 +158,16 @@ def test_do_doc_loglog_ham_chung():
     assert fit["do_doc"] == pytest.approx(1.0, abs=1e-9)
     assert fit["ci_thap"] == pytest.approx(1.0, abs=1e-6) and fit["ci_cao"] == pytest.approx(1.0, abs=1e-6)
     assert fit["so_diem"] == 15 and fit["so_kich_co"] == 5
+
+
+def test_khoang_tin_cay_hieu_accuracy_tinh_tay():
+    """BF16 dung 3 anh ma FP32 sai, sai 1 anh ma FP32 dung tren 100 anh -> hieu = +2 pp, CI chua +2."""
+    y = np.zeros(100, dtype=int)
+    p32 = np.zeros(100, dtype=int)
+    p32[:3] = 1                                   # FP32 sai 3 anh dau
+    p16 = np.zeros(100, dtype=int)
+    p16[3] = 1                                    # BF16 sai anh thu 4
+    ci = C.paired_bootstrap_acc_diff(p16, p32, y, n_boot=2000, seed=0, conf=0.95)
+    assert ci["hieu_pp"] == pytest.approx(2.0)
+    assert ci["so_anh_a_dung_b_sai"] == 3 and ci["so_anh_a_sai_b_dung"] == 1
+    assert ci["ci_thap_pp"] <= 2.0 <= ci["ci_cao_pp"]
