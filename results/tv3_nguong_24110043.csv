@@ -1,0 +1,7 @@
+tensor,dinh_dang,su_kien,alpha_cuoi_huu_han,alpha_dau_khong_huu_han,do_phan_giai_ti_so
+net.5.weight,FP32,trong_so,2.630267992e+39,2.691534804e+39,1.023292992
+net.5.weight,FP32,logits,1.905460718e+37,1.9498446e+37,1.023292992
+net.5.weight,FP16,trong_so,501187.2336,512861.384,1.023292992
+net.5.weight,FP16,logits,3630.780548,3715.352291,1.023292992
+net.5.weight,BF16,trong_so,2.570395783e+39,2.630267992e+39,1.023292992
+net.5.weight,BF16,logits,1.905460718e+37,1.9498446e+37,1.023292992

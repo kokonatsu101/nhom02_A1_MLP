@@ -1,0 +1,11 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+FP32,MLP-CIFAR10,625,,0.0394606,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=doi_chung_cung_may; repeats=1; batch_size=250; gflop_moi_giay=116.4178953; do_doc=0.9028635683; do_doc_ci=[0.4738;1.3320]
+FP32,MLP-CIFAR10,1250,,0.0613133,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=doi_chung_cung_may; repeats=1; batch_size=250; gflop_moi_giay=149.8506849; do_doc=0.9028635683; do_doc_ci=[0.4738;1.3320]
+FP32,MLP-CIFAR10,2500,,0.2220143,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=doi_chung_cung_may; repeats=1; batch_size=250; gflop_moi_giay=82.76800188; do_doc=0.9028635683; do_doc_ci=[0.4738;1.3320]
+FP32,MLP-CIFAR10,5000,,0.2443494,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=doi_chung_cung_may; repeats=1; batch_size=250; gflop_moi_giay=150.4049529; do_doc=0.9028635683; do_doc_ci=[0.4738;1.3320]
+FP32,MLP-CIFAR10,10000,,0.4517316,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=doi_chung_cung_may; repeats=1; batch_size=250; gflop_moi_giay=162.7132572; do_doc=0.9028635683; do_doc_ci=[0.4738;1.3320]
+FP16,MLP-CIFAR10,625,,3.0725768,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=phuong_an; repeats=1; batch_size=250; gflop_moi_giay=1.495135939; do_doc=0.9623570485; do_doc_ci=[0.9472;0.9775]
+FP16,MLP-CIFAR10,1250,,6.0027411,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=phuong_an; repeats=1; batch_size=250; gflop_moi_giay=1.530607409; do_doc=0.9623570485; do_doc_ci=[0.9472;0.9775]
+FP16,MLP-CIFAR10,2500,,11.459571,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=phuong_an; repeats=1; batch_size=250; gflop_moi_giay=1.603522505; do_doc=0.9623570485; do_doc_ci=[0.9472;0.9775]
+FP16,MLP-CIFAR10,5000,,22.5883917,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=phuong_an; repeats=1; batch_size=250; gflop_moi_giay=1.627002068; do_doc=0.9623570485; do_doc_ci=[0.9472;0.9775]
+FP16,MLP-CIFAR10,10000,,44.486331,,nguoi_phu_trach=24110106; thi_nghiem=do_phuc_tap_theo_so_anh; vai_tro=phuong_an; repeats=1; batch_size=250; gflop_moi_giay=1.652254037; do_doc=0.9623570485; do_doc_ci=[0.9472;0.9775]

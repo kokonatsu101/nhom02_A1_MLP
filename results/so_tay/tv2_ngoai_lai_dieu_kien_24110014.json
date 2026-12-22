@@ -1,0 +1,93 @@
+{
+  "nguoi_phu_trach": "24110014",
+  "thoi_diem_utc": "2026-12-22T17:11:32+00:00",
+  "may": {
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
+    "so_cpu_logic": 8,
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "cpu_co_avx512_vnni": null,
+    "cpu_co_avx_vnni": null,
+    "cpu_co_amx_int8": null,
+    "nguon_co_cpu": "khong_doc_duoc",
+    "torch_cpu_capability": "AVX512",
+    "quantized_engine": "x86",
+    "quantized_engines_ho_tro": [
+      "none",
+      "onednn",
+      "x86",
+      "fbgemm"
+    ],
+    "torch_num_threads": 4,
+    "ghi_chu_may": "Co VNNI/AMX = None nghia la khong doc duoc (vd Windows), khong phai CPU khong co. torch_cpu_capability la muc tap lenh PyTorch dung. Chay trong may ao thi CPU la vCPU."
+  },
+  "cau_hinh": {
+    "n_anh": 10000,
+    "tensors": [
+      "net.5.weight"
+    ],
+    "vi_tri": {
+      "max": true,
+      "n_ngau_nhien": 0,
+      "seed": 0,
+      "noron_chet": false
+    },
+    "luoi_log10_k": {
+      "k_min": 0,
+      "k_max": 3,
+      "buoc": 0.5
+    },
+    "nguong_giam_pp": [
+      1.0,
+      10.0
+    ]
+  },
+  "n_anh": 10000,
+  "batch_size": 250,
+  "seed_chung": 0,
+  "luoi_k": [
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0,
+    316.22776601683796,
+    1000.0
+  ],
+  "vi_tri_da_chon": [
+    {
+      "tensor": "net.5.weight",
+      "vi_tri": "max",
+      "idx": 3693,
+      "hang": 7,
+      "cot": 109,
+      "dau": null
+    }
+  ],
+  "noron_chet_tren_tap_khao_sat": {
+    "net.2": {
+      "so_luong": 0,
+      "chi_so_dau": []
+    },
+    "net.4": {
+      "so_luong": 297,
+      "chi_so_dau": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ]
+    }
+  },
+  "kiem_tra_noron_chet_max_chenh_logits_fp32": {},
+  "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
+  "thoi_gian_chay_s": 10.874624699999913
+}

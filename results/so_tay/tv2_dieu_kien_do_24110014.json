@@ -1,0 +1,125 @@
+{
+  "nguoi_phu_trach": "24110014",
+  "thoi_diem_utc": "2026-12-22T17:08:33+00:00",
+  "may": {
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
+    "so_cpu_logic": 8,
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "cpu_co_avx512_vnni": null,
+    "cpu_co_avx_vnni": null,
+    "cpu_co_amx_int8": null,
+    "nguon_co_cpu": "khong_doc_duoc",
+    "torch_cpu_capability": "AVX512",
+    "quantized_engine": "x86",
+    "quantized_engines_ho_tro": [
+      "none",
+      "onednn",
+      "x86",
+      "fbgemm"
+    ],
+    "torch_num_threads": 4,
+    "ghi_chu_may": "Co VNNI/AMX = None nghia la khong doc duoc (vd Windows), khong phai CPU khong co. torch_cpu_capability la muc tap lenh PyTorch dung. Chay trong may ao thi CPU la vCPU."
+  },
+  "dieu_kien_do": {
+    "batch_size": 250,
+    "repeats": 1,
+    "warmup_batches": 2,
+    "num_threads": 4,
+    "device": "cpu",
+    "n_anh": 10000,
+    "thu_tu_do": [
+      "FP32",
+      "INT8",
+      "INT8_kernel_dong"
+    ],
+    "ghi_chu": "Do tuan tu trong cung tien trinh; dau vao FP32; time_std dung numpy.std ddof=0."
+  },
+  "quy_tac_luong_tu": {
+    "cong_thuc": "s = max|W|/127; q = clip(round(W/s), -127, 127); W_hat = s*q; diem_khong z = 0",
+    "lam_tron": "gan nhat, hoa ve so chan (torch.round); W/s tinh float64 voi s float32 da luu",
+    "cat_bien": "clip [-127, 127]; voi s = max|W|/127 khong phan tu nao bi cat",
+    "tensor_toan_0": "s = 1.0 (quy uoc), q = 0",
+    "pham_vi": "chi trong so Linear (net.1/net.3/net.5.weight); bias FP32; activation FP32",
+    "thuc_thi": "giai luong tu thanh FP32 khi nap roi tinh FP32 (mo phong, khong phai kernel INT8)"
+  },
+  "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
+  "checkpoint_int8": {
+    "duong_dan": "models/mlp_int8.pt",
+    "byte": 3685385,
+    "sha256": "7cd9113927601f85d5a5d715c1bf87ad945b354aeaac5306157135f00096fac0",
+    "byte_trong_so_int8_tho": 3675136,
+    "byte_bias_fp32_tho": 6184,
+    "byte_scale_tho": 12,
+    "byte_metadata_va_dong_goi": 4053,
+    "ti_le_so_voi_fp32": 0.25054962193054386
+  },
+  "scale": {
+    "net.1": 0.0022220027167350054,
+    "net.3": 0.0017800305504351854,
+    "net.5": 0.0010183460544794798
+  },
+  "kernel_int8_loi": null,
+  "khoang_tin_cay_hieu_accuracy_int8_tru_fp32": {
+    "hieu_pp": 0.1,
+    "ci_thap_pp": -0.02,
+    "ci_cao_pp": 0.24,
+    "do_tin_cay": 0.95,
+    "n_boot": 2000,
+    "seed": 0,
+    "n_anh": 10000,
+    "so_anh_a_dung_b_sai": 26,
+    "so_anh_a_sai_b_dung": 16,
+    "fp32_tham_chieu": "results/y_fp32.npy (baseline chinh thuc)",
+    "ham": "C.paired_bootstrap_acc_diff"
+  },
+  "ket_qua": {
+    "FP32": {
+      "acc_pct": 57.70999789237976,
+      "loss": 1.2415175437927246,
+      "n_nonfinite": 0,
+      "times": [
+        0.5920843000003515
+      ],
+      "time_median": 0.5920843000003515,
+      "time_std_ddof0": 0.0,
+      "l2": 0.0,
+      "mse": 0.0,
+      "cosine": 1.0,
+      "top1_agree": 100.0,
+      "l2_tuong_doi": 0.0
+    },
+    "INT8": {
+      "acc_pct": 57.81000256538391,
+      "loss": 1.2417163848876953,
+      "n_nonfinite": 0,
+      "times": [
+        0.5445590999988781
+      ],
+      "time_median": 0.5445590999988781,
+      "time_std_ddof0": 0.0,
+      "l2": 7.454126523113026,
+      "mse": 0.000555640022225771,
+      "cosine": 0.9999746886616881,
+      "top1_agree": 99.4,
+      "l2_tuong_doi": 0.006339034250606622
+    },
+    "INT8_kernel_dong": {
+      "acc_pct": 57.87000060081482,
+      "loss": 1.2420251369476318,
+      "n_nonfinite": 0,
+      "times": [
+        0.3094022999994195
+      ],
+      "time_median": 0.3094022999994195,
+      "time_std_ddof0": 0.0,
+      "l2": 17.620474230495926,
+      "mse": 0.003104811121075709,
+      "cosine": 0.9998227372381422,
+      "top1_agree": 98.64,
+      "l2_tuong_doi": 0.01498455778993106
+    }
+  }
+}

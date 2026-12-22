@@ -1,0 +1,39 @@
+{
+  "nguoi_phu_trach": "24110014",
+  "thoi_diem_utc": "2026-12-22T17:10:10+00:00",
+  "may": {
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
+    "so_cpu_logic": 8,
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "cpu_co_avx512_vnni": null,
+    "cpu_co_avx_vnni": null,
+    "cpu_co_amx_int8": null,
+    "nguon_co_cpu": "khong_doc_duoc",
+    "torch_cpu_capability": "AVX512",
+    "quantized_engine": "x86",
+    "quantized_engines_ho_tro": [
+      "none",
+      "onednn",
+      "x86",
+      "fbgemm"
+    ],
+    "torch_num_threads": 4,
+    "ghi_chu_may": "Co VNNI/AMX = None nghia la khong doc duoc (vd Windows), khong phai CPU khong co. torch_cpu_capability la muc tap lenh PyTorch dung. Chay trong may ao thi CPU la vCPU."
+  },
+  "kich_co_n": [
+    625,
+    1250,
+    2500,
+    5000,
+    10000
+  ],
+  "batch_size": 250,
+  "repeats": 1,
+  "warmup_batches": 2,
+  "do_tin_cay": 0.95,
+  "flops_moi_anh": 7350272,
+  "ghi_chu": "INT8 mo phong tinh bang FP32 sau giai luong tu; INT8_kernel_dong luong tu hoa dong ca activation."
+}

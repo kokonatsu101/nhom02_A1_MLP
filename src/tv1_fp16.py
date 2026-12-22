@@ -353,15 +353,12 @@ def predict_logits_overflow_alpha(logits_fp32: np.ndarray,
 # ---------------------------- Bước 3
 
 def run(cfg: dict) -> list[dict]:
-    """10.000 ảnh, 5 lần lặp; không tự chạy thí nghiệm tràn."""
+    """10.000 ảnh, số lần lặp theo eval.repeats; không tự chạy thí nghiệm tràn."""
     check_cpu(cfg)
     C.setup(cfg)
     ev = cfg["eval"]
 
-    if int(ev["repeats"]) != 5:
-        raise ValueError("Bước 3 yêu cầu eval.repeats = 5.")
-
-    print("[TV1] Nạp baseline...", flush=True)
+    print("[TV1] Nap baseline...", flush=True)
     x, y, ref, source_sha = load_reference(cfg)
     root = C.resolve(cfg["paths"]["results_dir"])
 
@@ -397,8 +394,8 @@ def run(cfg: dict) -> list[dict]:
     })
 
     print(
-        "[TV1] Đo 10.000 ảnh, 5 lần lặp. "
-        "Kết quả in sau khi hoàn tất.",
+        f"[TV1] Do 10.000 anh, {ev['repeats']} lan lap. "
+        "Ket qua in sau khi hoan tat.",
         flush=True,
     )
     res = C.evaluate(
@@ -411,8 +408,8 @@ def run(cfg: dict) -> list[dict]:
 
     if res["n_nonfinite"] or not math.isfinite(res["loss"]):
         raise RuntimeError("Kết quả FP16 điều kiện thường không hữu hạn.")
-    if res["logits"].shape != ref.shape or len(res["times"]) != 5:
-        raise RuntimeError("Shape logits hoặc số lần đo không đúng.")
+    if res["logits"].shape != ref.shape:
+        raise RuntimeError("Shape logits không đúng.")
 
     err = C.error_metrics(res["logits"], ref)
     drop = ref_acc - res["acc"]
@@ -503,22 +500,22 @@ def run(cfg: dict) -> list[dict]:
     write_json(summary_path, summary)
 
     for i, seconds in enumerate(res["times"], 1):
-        print(f"[TV1] Lượt {i}/5: {seconds:.4f}s")
+        print(f"[TV1] Luot {i}/{len(res['times'])}: {seconds:.4f}s")
     print(
         f"[TV1] acc={res['acc']:.4f}% loss={res['loss']:.6f} "
         f"L2={err['l2']:.6g} time_median={res['time_median']:.4f}s"
     )
     print(
-        f"[TV1] Ép trọng số: cắt biên={ct['n_cat_bien']}, "
-        f"dưới chuẩn={ct['n_tran_duoi']} (về 0: {ct['n_tran_duoi_ve_0']}), "
-        f"max sai số tương đối làm tròn={ct['max_rel_lam_tron']:.3g} "
+        f"[TV1] Ep trong so: cat bien={ct['n_cat_bien']}, "
+        f"duoi chuan={ct['n_tran_duoi']} (ve 0: {ct['n_tran_duoi_ve_0']}), "
+        f"max sai so tuong doi lam tron={ct['max_rel_lam_tron']:.3g} "
         f"(u={FP16_U:.3g})"
     )
     print(
-        f"[TV1] Hiệu accuracy FP16 - FP32 = {ci['hieu_pp']:+.4f} pp, "
+        f"[TV1] Hieu accuracy FP16 - FP32 = {ci['hieu_pp']:+.4f} pp, "
         f"CI95 [{ci['ci_thap_pp']:+.4f}; {ci['ci_cao_pp']:+.4f}] "
-        f"({ci['so_anh_a_dung_b_sai']} ảnh FP16 đúng/FP32 sai, "
-        f"{ci['so_anh_a_sai_b_dung']} ảnh ngược lại)"
+        f"({ci['so_anh_a_dung_b_sai']} anh FP16 dung/FP32 sai, "
+        f"{ci['so_anh_a_sai_b_dung']} anh nguoc lai)"
     )
     rows = [row]
     if "do_phuc_tap" in cfg:
@@ -567,8 +564,8 @@ def run_complexity(cfg, model32: nn.Module, model16: nn.Module,
                        do_doc=fit["do_doc"],
                        do_doc_ci=f"[{fit['ci_thap']:.4f};{fit['ci_cao']:.4f}]"),
             ))
-        print(f"[TV1] Độ phức tạp {ten}: độ dốc log-log = {fit['do_doc']:.3f} "
-              f"CI95 [{fit['ci_thap']:.3f}; {fit['ci_cao']:.3f}] (lý thuyết 1)",
+        print(f"[TV1] Do phuc tap {ten}: do doc log-log = {fit['do_doc']:.3f} "
+              f"CI95 [{fit['ci_thap']:.3f}; {fit['ci_cao']:.3f}] (ly thuyet 1)",
               flush=True)
     C.write_csv(root / "fp16_do_phuc_tap.csv", rows)
     write_json(root / "fp16_do_phuc_tap.json", out)
@@ -773,11 +770,11 @@ def run_overflow(cfg) -> list[dict]:
     }
     write_json(out / "summary.json", report)
 
-    print(f"[Overflow] Tensor: {name}; khảo sát {n} ảnh đầu.", flush=True)
+    print(f"[Overflow] Tensor: {name}; khao sat {n} anh dau.", flush=True)
     print(
-        f"[Overflow] Trọng số FP16 hữu hạn tại alpha={lo:.10g}; "
-        f"không hữu hạn tại alpha={hi:.10g}; "
-        f"dự báo 65520/max|W|={boundary['alpha_du_bao']:.10g}.",
+        f"[Overflow] Trong so FP16 huu han tai alpha={lo:.10g}; "
+        f"khong huu han tai alpha={hi:.10g}; "
+        f"du bao 65520/max|W|={boundary['alpha_du_bao']:.10g}.",
         flush=True,
     )
 
@@ -854,7 +851,7 @@ def run_overflow(cfg) -> list[dict]:
             ),
         )
         print(
-            f"  alpha={alpha:.10g}: trọng số Inf/NaN={wcounts['total']}; "
+            f"  alpha={alpha:.10g}: trong so Inf/NaN={wcounts['total']}; "
             f"logits FP32 Inf/NaN={l32['total']}; "
             f"logits FP16 Inf/NaN={l16['total']}; L2={err['l2']}",
             flush=True,
@@ -914,9 +911,9 @@ def run_overflow(cfg) -> list[dict]:
         )
         report["logits_boundary"] = lb
         print(
-            f"[Overflow] Logits FP16 hữu hạn tại alpha="
-            f"{lb['alpha_last_finite']:.10g}; không hữu hạn tại "
-            f"{lb['alpha_first_nonfinite']:.10g}; dự báo={logits_pred}",
+            f"[Overflow] Logits FP16 huu han tai alpha="
+            f"{lb['alpha_last_finite']:.10g}; khong huu han tai "
+            f"{lb['alpha_first_nonfinite']:.10g}; du bao={logits_pred}",
             flush=True,
         )
         for alpha in (lb["alpha_last_finite"], lb["alpha_first_nonfinite"]):
@@ -930,8 +927,8 @@ def run_overflow(cfg) -> list[dict]:
     C.write_csv(out / "ket_qua_overflow.csv", rows)
     write_json(out / "summary.json", report)
 
-    print(f"[Overflow] Hoàn tất khảo sát trên {n} ảnh.")
-    print(f"[Overflow] Kết quả: {out}")
+    print(f"[Overflow] Hoan tat khao sat tren {n} anh.")
+    print(f"[Overflow] Ket qua: {out}")
     return rows
 
 

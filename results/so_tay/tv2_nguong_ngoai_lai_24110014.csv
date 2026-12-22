@@ -1,0 +1,7 @@
+tensor,vi_tri,dinh_dang,tieu_chi,ket_luan,k_cuoi_chua_dat,k_dau_dat,do_phan_giai_ti_le,ti_so_max_p99_tai_k_dau,scale_s_tai_k_dau,ti_le_ve_0_tai_k_dau,acc_pct_tai_k_dau,acc_giam_pp_tai_k_dau,l2_tuong_doi_tai_k_dau,don_dieu_tren_luoi
+net.5.weight,max,INT8_toan_bo,giam_ge_1pp,dat,10,31.6227766,3.16227766,53.020094,0.03220292926,0.3750732565,55.6,2,0.1357052908,True
+net.5.weight,max,INT8_toan_bo,giam_ge_10pp,dat,31.6227766,100,3.16227766,167.6642523,0.1018346027,0.936120336,39.16,18.39,0.2782521802,True
+net.5.weight,max,INT8_toan_bo,acc_le_15pct,dat,100,316.227766,3.16227766,530.2009152,0.3220292926,1,10,47.53,0.1775091305,True
+net.5.weight,max,INT8_chi_tensor,giam_ge_1pp,dat,10,31.6227766,3.16227766,53.020094,0.03220292926,0.3750732565,55.62,1.98,0.1352853815,True
+net.5.weight,max,INT8_chi_tensor,giam_ge_10pp,dat,31.6227766,100,3.16227766,167.6642523,0.1018346027,0.936120336,39.15,18.4,0.2780587735,True
+net.5.weight,max,INT8_chi_tensor,acc_le_15pct,dat,100,316.227766,3.16227766,530.2009152,0.3220292926,1,10,47.53,0.1773692581,True

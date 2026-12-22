@@ -1,0 +1,157 @@
+{
+  "complete": true,
+  "experiment": "MLP_FP16_basic",
+  "owner": "24110106",
+  "n_images": 10000,
+  "logits_shape": [
+    10000,
+    10
+  ],
+  "seed": 0,
+  "device": "cpu",
+  "torch_version": "2.5.1+cpu",
+  "may": {
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
+    "so_cpu_logic": 8,
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "cpu_co_avx512_fp16": null,
+    "cpu_co_f16c": null,
+    "torch_cpu_capability": "AVX512",
+    "torch_num_threads": 4,
+    "ghi_chu_may": "Cờ CPU = None nghĩa là không đọc được (vd Windows), không phải CPU không có. torch_cpu_capability là mức tập lệnh PyTorch dùng."
+  },
+  "hidden": [
+    1024,
+    512
+  ],
+  "batch_size": 250,
+  "num_threads": 4,
+  "warmup_batches": 2,
+  "repeats": 1,
+  "logits_source": "first_timed_repeat",
+  "fp32_accuracy_pct": 57.70999789237976,
+  "fp32_loss": 1.2415175437927246,
+  "accuracy_pct": 57.70000219345093,
+  "loss": 1.2415071725845337,
+  "accuracy_drop_pp": 0.009995698928833008,
+  "l2": 0.37151965787661717,
+  "mse": 1.3802685618875863e-06,
+  "cosine": 0.9999999515791562,
+  "top1_agree_pct": 99.98,
+  "n_nonfinite_logits": 0,
+  "times_s": [
+    63.61475369999971
+  ],
+  "time_median_s": 63.61475369999971,
+  "time_std_s": 0.0,
+  "time_std_ddof": 0,
+  "size_bytes": 7355888,
+  "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
+  "checkpoint_fp16_sha256": "9afc54a4a8a3215b062aad44cb375be64f902701829ef3fec99468dd8fc38146",
+  "reference_logits_sha256": "bece7573d03dbd9bd65d9094a5f7d832e59bf53ebc3188afb558de5eedfbc9b8",
+  "fp16_logits_sha256": "3eb3da5abebba37566b453944abc6016decef0a0972d5f8217bacd1e603ccc10",
+  "format_fp16": {
+    "bits_dau": 1,
+    "bits_mu": 5,
+    "bits_dinh_tri": 10,
+    "max_finite": 65504.0,
+    "overflow_at": 65520.0,
+    "min_normal": 6.103515625e-05,
+    "eps": 0.0009765625,
+    "unit_roundoff": 0.00048828125
+  },
+  "sai_so_ep_kieu_trong_so": {
+    "tong": {
+      "n": 3676682,
+      "n_cat_bien": 0,
+      "n_tran_duoi": 5396,
+      "n_tran_duoi_ve_0": 3,
+      "n_lam_tron": 3671286,
+      "l2_lam_tron": 0.013948899582946908,
+      "l2_tran_duoi": 1.2632603115410035e-06,
+      "max_rel_lam_tron": 0.0004880429477794046
+    },
+    "theo_tensor": {
+      "net.1.weight": {
+        "n": 3145728,
+        "n_cat_bien": 0,
+        "n_tran_duoi": 4509,
+        "n_tran_duoi_ve_0": 3,
+        "n_lam_tron": 3141219,
+        "l2_lam_tron": 0.013136647857497628,
+        "l2_tran_duoi": 1.1596757897175248e-06,
+        "max_rel_lam_tron": 0.0004880429477794046,
+        "max_abs_tran_duoi": 2.979504643008113e-08
+      },
+      "net.1.bias": {
+        "n": 1024,
+        "n_cat_bien": 0,
+        "n_tran_duoi": 0,
+        "n_tran_duoi_ve_0": 0,
+        "n_lam_tron": 1024,
+        "l2_lam_tron": 0.0014807301870361422,
+        "l2_tran_duoi": 0.0,
+        "max_rel_lam_tron": 0.00047841512947711473,
+        "max_abs_tran_duoi": 0.0
+      },
+      "net.3.weight": {
+        "n": 524288,
+        "n_cat_bien": 0,
+        "n_tran_duoi": 872,
+        "n_tran_duoi_ve_0": 0,
+        "n_lam_tron": 523416,
+        "l2_lam_tron": 0.004403032756911398,
+        "l2_tran_duoi": 4.962148590589985e-07,
+        "max_rel_lam_tron": 0.00048744690182871825,
+        "max_abs_tran_duoi": 2.975139068439603e-08
+      },
+      "net.3.bias": {
+        "n": 512,
+        "n_cat_bien": 0,
+        "n_tran_duoi": 2,
+        "n_tran_duoi_ve_0": 0,
+        "n_lam_tron": 510,
+        "l2_lam_tron": 0.00046712554936897846,
+        "l2_tran_duoi": 9.504355404015212e-09,
+        "max_rel_lam_tron": 0.0004685942287595988,
+        "max_abs_tran_duoi": 8.682036423124373e-09
+      },
+      "net.5.weight": {
+        "n": 5120,
+        "n_cat_bien": 0,
+        "n_tran_duoi": 13,
+        "n_tran_duoi_ve_0": 0,
+        "n_lam_tron": 5107,
+        "l2_lam_tron": 0.00043655768394139165,
+        "l2_tran_duoi": 6.825802762401356e-08,
+        "max_rel_lam_tron": 0.00048353732094712606,
+        "max_abs_tran_duoi": 2.891283656936139e-08
+      },
+      "net.5.bias": {
+        "n": 10,
+        "n_cat_bien": 0,
+        "n_tran_duoi": 0,
+        "n_tran_duoi_ve_0": 0,
+        "n_lam_tron": 10,
+        "l2_lam_tron": 0.00011060925694995816,
+        "l2_tran_duoi": 0.0,
+        "max_rel_lam_tron": 0.00036354755295209935,
+        "max_abs_tran_duoi": 0.0
+      }
+    }
+  },
+  "khoang_tin_cay_hieu_accuracy_fp16_tru_fp32": {
+    "hieu_pp": -0.01,
+    "ci_thap_pp": -0.03,
+    "ci_cao_pp": 0.0,
+    "do_tin_cay": 0.95,
+    "n_boot": 2000,
+    "seed": 0,
+    "n_anh": 10000,
+    "so_anh_a_dung_b_sai": 0,
+    "so_anh_a_sai_b_dung": 1
+  }
+}

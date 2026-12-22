@@ -5,22 +5,18 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Chỉ đưa tài liệu dữ liệu lên Git
+# Dữ liệu: chỉ đưa ghi chú nguồn gốc lên Git (CIFAR-10 tải bằng scripts/prepare_data.py)
 data/*
 !data/README.md
 
-# Chỉ đưa checkpoint FP32 chung lên Git
+# Mô hình: chỉ đưa checkpoint FP32 chung; FP16/BF16/INT8 do run_all.py sinh lại
 models/*
 !models/mlp_fp32.pt
 !models/mlp_fp32.sha256
 !models/mlp_fp32.training.json
 
-# Chỉ đưa baseline FP32 lên Git
-results/*
-!results/.gitkeep
-!results/y_fp32.npy
-!results/baseline_fp32.json
-!results/ket_qua_baseline.csv
+# results/ được commit để mọi con số trong báo cáo truy được (đề mục 5.3, 5.6),
+# kể cả kết quả của scripts/run_buoc4_dai.py chạy lâu.
 
 *.zip
 *.tar.gz

@@ -1,0 +1,43 @@
+{
+  "nguoi_phu_trach": "24110043",
+  "n_anh": 250,
+  "cach_chon_anh": "250 anh dau tien cua tap test, cung thu tu va chuan hoa voi baseline",
+  "quy_tac_nhan": "float64 nhan alpha, lam tron ve float32, roi moi ep FP16/BF16",
+  "doi_chung": "FP32 chiu cung can thiep",
+  "cau_hinh_can_thiep": {
+    "tensors": [
+      "net.5.weight"
+    ],
+    "n_anh": 250,
+    "dinh_dang": [
+      "FP16",
+      "BF16"
+    ],
+    "luoi_alpha": [
+      {
+        "k_min": 0,
+        "k_max": 6,
+        "buoc": 0.5
+      }
+    ]
+  },
+  "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
+  "thoi_gian_chay_s": 16.59051890000046,
+  "may": {
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
+    "cpu_ma_dinh_danh": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "so_cpu_logic": 8,
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "cpu_co_avx512_bf16": null,
+    "cpu_co_amx_bf16": null,
+    "cpu_co_avx512_fp16": null,
+    "mkldnn_bf16_ho_tro": true,
+    "torch_cpu_capability": "AVX512",
+    "torch_num_threads": 4,
+    "ghi_chu_may": "Co lenh CPU doc tu /proc/cpuinfo; None = khong xac dinh duoc (vi du Windows), khi do dua vao mkldnn_bf16_ho_tro. Neu chay trong may ao thi CPU la vCPU."
+  },
+  "ket_thuc_utc": "2026-12-22T17:11:20Z"
+}

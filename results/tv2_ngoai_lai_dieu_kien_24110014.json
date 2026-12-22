@@ -1,0 +1,231 @@
+{
+  "nguoi_phu_trach": "24110014",
+  "thoi_diem_utc": "2026-12-22T16:29:32+00:00",
+  "may": {
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
+    "so_cpu_logic": 8,
+    "he_dieu_hanh": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "numpy": "1.26.4",
+    "cpu_co_avx512_vnni": null,
+    "cpu_co_avx_vnni": null,
+    "cpu_co_amx_int8": null,
+    "nguon_co_cpu": "khong_doc_duoc",
+    "torch_cpu_capability": "AVX512",
+    "quantized_engine": "x86",
+    "quantized_engines_ho_tro": [
+      "none",
+      "onednn",
+      "x86",
+      "fbgemm"
+    ],
+    "torch_num_threads": 4,
+    "ghi_chu_may": "Co VNNI/AMX = None nghia la khong doc duoc (vd Windows), khong phai CPU khong co. torch_cpu_capability la muc tap lenh PyTorch dung. Chay trong may ao thi CPU la vCPU."
+  },
+  "cau_hinh": {
+    "n_anh": 10000,
+    "tensors": [
+      "net.1.weight",
+      "net.3.weight",
+      "net.5.weight"
+    ],
+    "vi_tri": {
+      "max": true,
+      "n_ngau_nhien": 3,
+      "seed": 0,
+      "noron_chet": true
+    },
+    "luoi_log10_k": {
+      "k_min": 0,
+      "k_max": 3.5,
+      "buoc": 0.1
+    },
+    "nguong_giam_pp": [
+      1.0,
+      10.0
+    ]
+  },
+  "n_anh": 10000,
+  "batch_size": 250,
+  "seed_chung": 0,
+  "luoi_k": [
+    1.0,
+    1.2589254117941673,
+    1.5848931924611136,
+    1.9952623149688795,
+    2.51188643150958,
+    3.1622776601683795,
+    3.9810717055349722,
+    5.011872336272722,
+    6.309573444801933,
+    7.943282347242816,
+    10.0,
+    12.589254117941675,
+    15.848931924611133,
+    19.952623149688797,
+    25.118864315095795,
+    31.622776601683793,
+    39.810717055349734,
+    50.11872336272722,
+    63.09573444801933,
+    79.43282347242814,
+    100.0,
+    125.89254117941675,
+    158.48931924611142,
+    199.52623149688787,
+    251.18864315095797,
+    316.22776601683796,
+    398.1071705534973,
+    501.18723362727246,
+    630.957344480193,
+    794.3282347242813,
+    1000.0,
+    1258.9254117941675,
+    1584.893192461114,
+    1995.2623149688789,
+    2511.88643150958,
+    3162.2776601683795
+  ],
+  "vi_tri_da_chon": [
+    {
+      "tensor": "net.1.weight",
+      "vi_tri": "max",
+      "idx": 2977545,
+      "hang": 969,
+      "cot": 777,
+      "dau": null
+    },
+    {
+      "tensor": "net.1.weight",
+      "vi_tri": "ngau_nhien_1",
+      "idx": 985772,
+      "hang": 320,
+      "cot": 2732,
+      "dau": null
+    },
+    {
+      "tensor": "net.1.weight",
+      "vi_tri": "ngau_nhien_2",
+      "idx": 1354287,
+      "hang": 440,
+      "cot": 2607,
+      "dau": null
+    },
+    {
+      "tensor": "net.1.weight",
+      "vi_tri": "ngau_nhien_3",
+      "idx": 1484405,
+      "hang": 483,
+      "cot": 629,
+      "dau": null
+    },
+    {
+      "tensor": "net.3.weight",
+      "vi_tri": "max",
+      "idx": 234034,
+      "hang": 228,
+      "cot": 562,
+      "dau": null
+    },
+    {
+      "tensor": "net.3.weight",
+      "vi_tri": "ngau_nhien_1",
+      "idx": 107955,
+      "hang": 105,
+      "cot": 435,
+      "dau": null
+    },
+    {
+      "tensor": "net.3.weight",
+      "vi_tri": "ngau_nhien_2",
+      "idx": 332375,
+      "hang": 324,
+      "cot": 599,
+      "dau": null
+    },
+    {
+      "tensor": "net.3.weight",
+      "vi_tri": "ngau_nhien_3",
+      "idx": 71751,
+      "hang": 70,
+      "cot": 71,
+      "dau": null
+    },
+    {
+      "tensor": "net.3.weight",
+      "vi_tri": "noron_chet",
+      "idx": 0,
+      "hang": 0,
+      "cot": 0,
+      "dau": -1
+    },
+    {
+      "tensor": "net.5.weight",
+      "vi_tri": "max",
+      "idx": 3693,
+      "hang": 7,
+      "cot": 109,
+      "dau": null
+    },
+    {
+      "tensor": "net.5.weight",
+      "vi_tri": "ngau_nhien_1",
+      "idx": 2998,
+      "hang": 5,
+      "cot": 438,
+      "dau": null
+    },
+    {
+      "tensor": "net.5.weight",
+      "vi_tri": "ngau_nhien_2",
+      "idx": 3912,
+      "hang": 7,
+      "cot": 328,
+      "dau": null
+    },
+    {
+      "tensor": "net.5.weight",
+      "vi_tri": "ngau_nhien_3",
+      "idx": 206,
+      "hang": 0,
+      "cot": 206,
+      "dau": null
+    },
+    {
+      "tensor": "net.5.weight",
+      "vi_tri": "noron_chet",
+      "idx": 0,
+      "hang": 0,
+      "cot": 0,
+      "dau": 1
+    }
+  ],
+  "noron_chet_tren_tap_khao_sat": {
+    "net.2": {
+      "so_luong": 0,
+      "chi_so_dau": []
+    },
+    "net.4": {
+      "so_luong": 297,
+      "chi_so_dau": [
+        0,
+        1,
+        3,
+        5,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13
+      ]
+    }
+  },
+  "kiem_tra_noron_chet_max_chenh_logits_fp32": {
+    "net.3.weight": 0.0,
+    "net.5.weight": 0.0
+  },
+  "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
+  "thoi_gian_chay_s": 819.3744733000003
+}

@@ -1,0 +1,2 @@
+phuong_an,bai_toan,kich_co,sai_so,thoi_gian_s,bo_nho_byte,ghi_chu
+FP16,MLP-CIFAR10,250,,,,nguoi_phu_trach=24110043; thi_nghiem=nhan_alpha_W; tensor=net.5.weight; alpha_cuoi_huu_han=3162.27766; alpha_dau_khong_huu_han=10000; do_phan_giai_ti_so=3.16227766; n_anh=250; doi_chung=FP32_cung_can_thiep

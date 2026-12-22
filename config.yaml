@@ -26,7 +26,7 @@ model:
 # bằng C.time_scaling + C.loglog_slope trên mọi lần đo; khoảng tin cậy của độ dốc.
 # Khai báo MỘT lần ở đây; khối tv2/tv3 bên dưới chỉ tham chiếu (&/*) tới đây.
 do_phuc_tap:
-  kich_co_n: &kich_co_n [625, 1250, 2500, 5000, 10000]
+  kich_co_n: &kich_co_n [625, 1250, 2500, 5000, 10000]   
   repeats: &dpt_repeats 3
   do_tin_cay: &dpt_tin_cay 0.95
 
@@ -125,4 +125,18 @@ tv3:
   bf16_checkpoint: models/mlp_bf16.pt
   ket_qua_csv: results/ket_qua_bf16.csv
   do_thoi_gian_fp32_cung_may: true
-  # T4: số ảnh N đọc từ khối chung do_phuc_tap (phía trên), giống TV1/TV2.
+
+# Sổ tay Nhom02_DoAn.ipynb: dùng lại mọi điều kiện ở trên, chỉ giảm số lượt đo và số mức
+# khảo sát để chạy xong trong 15 phút. Kết quả ghi vào thư mục riêng, không đụng tới
+# results/ do run_all.py sinh ra.
+so_tay:
+  thu_muc: results/so_tay
+  repeats: 1                  # thay eval.repeats
+  repeats_do_phuc_tap: 1      # thay do_phuc_tap.repeats (các cỡ N giữ nguyên)
+  luoi_alpha:                 # thay can_thiep.luoi_alpha: alpha = 10^k
+    - {k_min: 0, k_max: 6, buoc: 0.5}
+  ngoai_lai:                  # thay một phần tv2.ngoai_lai
+    tensors: ["net.5.weight"]
+    vi_tri: {max: true, n_ngau_nhien: 0, seed: 0, noron_chet: false}
+    luoi_log10_k: {k_min: 0, k_max: 3, buoc: 0.5}
+  gioi_han_phut: 15
