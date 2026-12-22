@@ -117,8 +117,7 @@ tv2:
     vi_tri: {max: true, n_ngau_nhien: 3, seed: 0, noron_chet: true}
     luoi_log10_k: {k_min: 0, k_max: 3.5, buoc: 0.1}
     nguong_giam_pp: [1.0, 10.0]
-  # T4 (--mode complexity / run_all): cùng N với khối chung do_phuc_tap.
-  # T3: n_boot, độ tin cậy bootstrap đọc từ tv1.bat_dinh (dùng chung), seed từ seed chung.
+  # T4: số ảnh N đọc từ khối chung do_phuc_tap (phía trên), giống TV1/TV3.
 
 # TV3 — BF16.
 tv3:
@@ -126,9 +125,4 @@ tv3:
   bf16_checkpoint: models/mlp_bf16.pt
   ket_qua_csv: results/ket_qua_bf16.csv
   do_thoi_gian_fp32_cung_may: true
-  # T4 (--mode do_phuc_tap / run_all): cùng N với khối chung do_phuc_tap.
-  do_phuc_tap:
-    sizes: *kich_co_n
-    repeats: *dpt_repeats
-    do_tin_cay: *dpt_tin_cay
-    include_in_run: false        # run_all.py gọi riêng run_do_phuc_tap
+  # T4: số ảnh N đọc từ khối chung do_phuc_tap (phía trên), giống TV1/TV2.
