@@ -1,6 +1,6 @@
 {
   "nguoi_phu_trach": "24110014",
-  "thoi_diem_utc": "2026-12-22T17:11:32+00:00",
+  "thoi_diem_utc": "2026-12-26T05:10:43+00:00",
   "may": {
     "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
     "so_cpu_logic": 8,
@@ -89,5 +89,5 @@
   },
   "kiem_tra_noron_chet_max_chenh_logits_fp32": {},
   "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
-  "thoi_gian_chay_s": 10.874624699999913
+  "thoi_gian_chay_s": 11.737060499999643
 }

@@ -14,9 +14,11 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator, NullLocator
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
+MAU = {"FP32": "tab:blue", "FP16": "tab:orange", "INT8": "tab:green", "INT8_kernel_dong": "tab:red", "BF16": "tab:purple"}
 
 
 def doc_csv(ten):
@@ -35,21 +37,32 @@ def hinh_do_phuc_tap():
             if r["phuong_an"] in giu:
                 duong.setdefault(r["phuong_an"], []).append((int(r["n_anh"]), float(r["time_median_s"])))
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    fig, ax = plt.subplots(figsize=(7.2, 4.0))
     nhan = {"FP32": "FP32", "FP16": "FP16", "BF16": "BF16", "INT8": "INT8 mô phỏng", "INT8_kernel_dong": "INT8 kernel"}
     dau = {"FP32": "o", "FP16": "s", "BF16": "^", "INT8": "D", "INT8_kernel_dong": "v"}
-    for ten, diem in duong.items():
-        diem.sort()
-        ax.loglog([n for n, _ in diem], [t for _, t in diem], marker=dau[ten], label=nhan[ten])
+    # chú thích xếp cùng thứ tự với các đường từ trên xuống
+    for ten in ("FP16", "BF16", "FP32", "INT8", "INT8_kernel_dong"):
+        diem = sorted(duong[ten])
+        ax.loglog([n for n, _ in diem], [t for _, t in diem], marker=dau[ten], color=MAU[ten],
+                  label=nhan[ten])
     # đường tham chiếu độ dốc 1 qua điểm FP16 ở N nhỏ nhất
-    n0, t0 = duong["FP16"][0]
-    ns = [625, 10000]
+    cac_n = sorted(n for n, _ in duong["FP16"])
+    n0, t0 = min(duong["FP16"])
+    ns = [cac_n[0], cac_n[-1]]
     ax.loglog(ns, [t0 * n / n0 for n in ns], "k--", linewidth=0.8, label="độ dốc 1 (O(N))")
     ax.set_xlabel("Số ảnh N")
     ax.set_ylabel("Thời gian median (s)")
-    ax.set_title("Thời gian suy luận theo N (máy chốt, 3 lượt mỗi cỡ)")
-    ax.grid(True, which="both", linewidth=0.3)
-    ax.legend(fontsize=8)
+    ax.set_title("Inference time vs. number of images N (3 runs per size)")
+    # vạch dọc ở đúng các N đã đo (mỗi cỡ gấp đôi cỡ trước), vạch ngang ở mỗi lũy thừa 10: các ô đều nhau
+    ax.xaxis.set_major_locator(FixedLocator(cac_n))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda n, _: f"{n:.0f}"))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.set_xlim(cac_n[0] / 2 ** 0.25, cac_n[-1] * 2 ** 0.25)
+    ax.set_ylim(1e-3, 1e2)
+    ax.grid(True, linewidth=0.5, color="0.85")
+    ax.set_axisbelow(True)
+    ax.legend(fontsize=8, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False)
     fig.tight_layout()
     fig.savefig(RES / "hinh_do_phuc_tap.png", dpi=150)
     plt.close(fig)
@@ -57,8 +70,8 @@ def hinh_do_phuc_tap():
 
 def hinh_sai_so_theo_alpha():
     rows = doc_csv("tv3_can_thiep_24110043.csv")
-    fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    for ten, dau in (("FP16", "s"), ("BF16", "^")):
+    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    for ten in ("BF16", "FP16"):
         diem = []
         for r in rows:
             if r["dinh_dang"] != ten or not r["l2_tuong_doi"]:
@@ -70,14 +83,26 @@ def hinh_sai_so_theo_alpha():
             if math.isfinite(v) and int(r["n_logits_khong_huu_han"]) == 0:
                 diem.append((float(r["alpha"]), v))
         diem.sort()
-        ax.loglog([a for a, _ in diem], [v for _, v in diem], marker=dau, markersize=2, linewidth=0.8, label=ten)
+        # chấm mờ là mọi mức alpha đã đo; đường nối chỉ đi qua lưới thô (cách nhau nửa bậc của 10)
+        # vì quanh các ngưỡng tràn lưới quét rất dày, nối hết sẽ thành một mảng rối
+        ax.plot([a for a, _ in diem], [v * 1e3 for _, v in diem], ".", markersize=3, alpha=0.3,
+                markeredgewidth=0, color=MAU[ten])
+        tho = [(a, v) for a, v in diem if abs(2 * math.log10(a) - round(2 * math.log10(a))) < 1e-6]
+        ax.plot([a for a, _ in tho], [v * 1e3 for _, v in tho], linewidth=1.5, color=MAU[ten], label=ten)
+    ax.set_xscale("log")
     ax.axvline(3681.6, color="k", linestyle=":", linewidth=0.8)
-    ax.text(3681.6 * 1.5, 1e-3, "FP16 tràn logits\nα ≈ 3.681,6", fontsize=7)
+    ax.text(10 ** 5.3, 1.25, "FP16 tràn logits\nα ≈ 3.681,6", fontsize=8, va="center")
     ax.set_xlabel("Hệ số α nhân vào net.5.weight")
-    ax.set_ylabel("L2 tương đối so với FP32 cùng can thiệp")
+    ax.set_ylabel("L2 tương đối so với FP32 (×10⁻³)")
     ax.set_title("Sai số logits khi còn hữu hạn (250 ảnh)")
-    ax.grid(True, which="both", linewidth=0.3)
-    ax.legend(fontsize=8)
+    ax.xaxis.set_major_locator(FixedLocator([10.0 ** k for k in range(0, 41, 5)]))
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.yaxis.set_major_locator(MultipleLocator(0.5))
+    ax.set_xlim(1e-1, 1e40)
+    ax.set_ylim(0, 3)
+    ax.grid(True, linewidth=0.5, color="0.85")
+    ax.set_axisbelow(True)
+    ax.legend(fontsize=8, loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=False)
     fig.tight_layout()
     fig.savefig(RES / "hinh_sai_so_theo_alpha.png", dpi=150)
     plt.close(fig)

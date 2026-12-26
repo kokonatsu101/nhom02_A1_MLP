@@ -1,8 +1,3 @@
-
-**Mỗi thành viên ghi dự đoán vào nhánh của mình. Đặt tên nhánh là MSSV của mình. Khi tất cả đều đưa ra dự đoán, TV1 sẽ merge lại vào nhánh main**
-
-# DỰ ĐOÁN LÝ THUYẾT - ĐỒ ÁN A1 MLP/CIFAR-10
-=======
 **Mỗi thành viên ghi dự đoán vào nhánh của mình. Đặt tên nhánh là MSSV của mình. Khi tất cả đều đưa ra dự đoán, TV1 sẽ gộp lại vào nhánh main**
 
 # DỰ ĐOÁN LÝ THUYẾT - ĐỒ ÁN A1 MLP/CIFAR-10
@@ -85,7 +80,8 @@ Không dùng thời gian từ GPU hoặc máy khác để so trực tiếp với
 Không ghi đè checkpoint và logits baseline gốc.
 
 ---
->>>>>>> 57f0338ab8140ec10c6bb6764bf591215419b817
+
+# DỰ ĐOÁN LÝ THUYẾT - ĐỒ ÁN A1 MLP/CIFAR-10
 ## TV2 - INT8 đối xứng per-tensor
 **Người phụ trách: 24110014**
 
@@ -211,9 +207,6 @@ Không dùng thời gian từ máy khác để so trực tiếp.
   khỏi sai số tăng thêm do INT8.
 - Báo cáo kết quả thực tế, kể cả khi Accuracy không giảm như dự đoán.
 
-
-Không ghi đè checkpoint và logits baseline gốc.
-=======
 Không ghi đè checkpoint và logits baseline gốc.
 
 ---
@@ -312,4 +305,3 @@ sai số cắt biên và làm tròn đo riêng, L2 tương đối so với FP32 
 Trọng số MLP ở alpha = 1 có dải giá trị hẹp, nằm gọn trong dải chuẩn của FP16, nên FP16 giữ nhiều hơn 3 bit có nghĩa và sai số làm tròn của BF16 lớn hơn khoảng 8 lần (tỉ số sai số tương đối trong khoảng 4–16). BF16 chỉ thắng khi dải động hoặc độ lớn vượt khả năng của FP16.
 
 **Kiểm chứng D6:** sai số tương đối FP16 và BF16 của trọng số và logits tại alpha = 1, có tách cắt biên/dưới chuẩn/làm tròn (`results/tv3_bf16_trong_so_24110043.csv`, `results/tv3_can_thiep_24110043.csv` tại alpha = 1).
->>>>>>> 57f0338ab8140ec10c6bb6764bf591215419b817

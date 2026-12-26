@@ -22,7 +22,7 @@
     ]
   },
   "checkpoint_fp32_sha256": "a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1",
-  "thoi_gian_chay_s": 16.59051890000046,
+  "thoi_gian_chay_s": 21.107722300000205,
   "may": {
     "cpu": "11th Gen Intel(R) Core(TM) i3-1125G4 @ 2.00GHz",
     "cpu_ma_dinh_danh": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
@@ -39,5 +39,5 @@
     "torch_num_threads": 4,
     "ghi_chu_may": "Co lenh CPU doc tu /proc/cpuinfo; None = khong xac dinh duoc (vi du Windows), khi do dua vao mkldnn_bf16_ho_tro. Neu chay trong may ao thi CPU la vCPU."
   },
-  "ket_thuc_utc": "2026-12-22T17:11:20Z"
+  "ket_thuc_utc": "2026-12-26T05:10:27Z"
 }

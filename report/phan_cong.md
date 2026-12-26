@@ -5,17 +5,17 @@
 Đánh giá ảnh hưởng và sai số của các phương án biểu diễn số
 FP32, FP16, BF16, INT8 đối xứng trên mô hình MLP phân loại ảnh CIFAR-10.
 
-**Phạm vi:** từ Bước 1 đến hết Bước 4.  
-**Deadline Bước 4:** 23:59 ngày 12/12/2026.  
-Các nhiệm vụ và deadline tiếp theo sẽ được cập nhật sau.
-
 ## 1. Thành viên
 
-| Thành viên | Họ và tên | MSSV | Phần phụ trách |
-|---|---|---|---|
-| TV1 | Hồ Cao Thanh Tiến | 24110106 | Baseline FP32 chung và FP16 |
-| TV2 | [Nguyễn Thị Huệ Giang] | [24110014] | INT8 đối xứng per-tensor |
-| TV3 | [Lâm Hà Quỳnh Như] | [24110043] | BF16 |
+| Thành viên | Họ và tên | MSSV | Phương án phụ trách | Phần viết trong báo cáo |
+|---|---|---|---|---|
+| TV1 | Hồ Cao Thanh Tiến | 24110106 | FP16 | Mục 1, mục 7 và phần FP16 ở các mục 2, 3, 4, 5, 6, 8 |
+| TV2 | Nguyễn Thị Huệ Giang | 24110014 | INT8 đối xứng per-tensor | Phần INT8 ở các mục 2, 3, 4, 5, 6, 8 |
+| TV3 | Lâm Hà Quỳnh Như | 24110043 | BF16 | Phần BF16 ở các mục 2, 3, 4, 5, 6, 8 |
+| Cả nhóm | | | FP32 (đối chứng) | |
+
+FP32 là đối chứng chung của cả nhóm. TV1 là người chuẩn bị và chạy baseline, nên các dòng
+FP32 trong `results/ket_qua.csv` do lượt chạy của TV1 sinh ra.
 
 Mỗi thành viên chịu trách nhiệm về mã nguồn, kiểm thử, số liệu và giải thích số học của phương án mình phụ trách.
 
@@ -57,14 +57,8 @@ Mỗi thành viên chịu trách nhiệm về mã nguồn, kiểm thử, số li
 | TV2 | Dự đoán mức giảm dung lượng INT8 và ảnh hưởng của ngoại lai đến bước lượng tử, sai số và Accuracy. |
 | TV3 | Dự đoán khả năng chịu độ lớn của BF16 so với FP16 và sai số do ít bit có nghĩa hơn. |
 
-**Sản phẩm:** phần riêng của từng thành viên trong `report/du_doan.md`.
-
-**Yêu cầu:**
-- Nêu điều kiện khảo sát, dự đoán, cơ sở số học và đại lượng kiểm chứng.
-- Ghi và commit trước thí nghiệm tương ứng.
-- Giữ nguyên bản dự đoán đã chốt; phân tích đúng/sai ở phần thảo luận.
-- Ghi trung thực thời điểm viết và các phép thử đã thực hiện trước đó.
-- Tệp giữ chỗ chưa được tính là hoàn thành dự đoán.
+**Sản phẩm:** phần riêng của từng thành viên với branch tương ứng là MSSV trong `report/du_doan.md`.
+Sau đó tổng hợp lại thành 1 file du_doan.md trên main
 
 ## 4. Bước 2.2 — Lập trình module phương án
 
@@ -115,8 +109,6 @@ Mỗi thành viên đo phương án của mình trên cùng 10.000 ảnh test CI
 
 ## 6. Bước 4 — Thực nghiệm can thiệp tensor
 
-**Deadline: 23:59 ngày 12/12/2026.**
-
 | Thành viên | Nhiệm vụ | Sản phẩm |
 |---|---|---|
 | TV1 | Nhân tensor trọng số với hệ số `alpha > 1`; khảo sát tràn FP16 ở trọng số và logits; xác định khoảng chuyển tiếp từ hữu hạn sang không hữu hạn, kèm độ phân giải khảo sát. | Mã thí nghiệm, cấu hình, bảng số liệu và nhận xét về tràn số |
@@ -132,8 +124,6 @@ Mỗi thành viên đo phương án của mình trên cùng 10.000 ảnh test CI
 - Ghi rõ số ảnh nếu dùng tập con để khảo sát nhanh.
 - Báo cáo kết quả thực tế, không sửa số liệu để khớp dự đoán.
 
-## 7. Bàn giao đến hết Bước 4
-
 Mỗi thành viên cung cấp:
 1. Phần dự đoán và thông tin commit.
 2. Module phương án và kiểm thử.
@@ -147,7 +137,41 @@ Người phụ trách baseline hỗ trợ kiểm tra tính nhất quán của d�
 checkpoint và giao diện dùng chung; không thay thế trách nhiệm cá nhân
 của các thành viên đối với phương án riêng.
 
-## 8. Nguyên tắc chung
+## 7. Bước 5 — Giải thích số học và thí nghiệm nghịch
+
+| Thành viên | Nhiệm vụ | Số liệu dùng |
+|---|---|---|
+| TV1 | Giải thích sai số và tốc độ của FP16; ngưỡng tràn của trọng số và logits; dòng FP16 trong bảng ưu nhược điểm. | `results/fp16_summary.json`, `results/fp16_overflow/` |
+| TV2 | Giải thích sai số của INT8 theo bước lượng tử `s`; thí nghiệm nghịch: một phần tử ngoại lai làm hỏng INT8; dòng INT8 trong bảng ưu nhược điểm. | `results/ket_qua_int8.csv`, `results/ket_qua_int8_ngoai_lai.csv` |
+| TV3 | Giải thích vì sao BF16 làm tròn thô hơn FP16; thí nghiệm nghịch: FP16 tràn số còn BF16 thì không; dòng BF16 trong bảng ưu nhược điểm. | `results/ket_qua_bf16.csv`, `results/ket_qua_bf16_can_thiep.csv` |
+
+Bảng quyết định dùng số liệu của cả ba phương án. Mỗi thành viên đối chiếu dự đoán của mình
+với kết quả trong `report/doi_chieu_du_doan.md`; `report/du_doan.md` giữ nguyên.
+
+## 8. Bước 6 — Định lượng bất định
+
+- Mỗi thành viên tính khoảng tin cậy 95% của hiệu Accuracy giữa phương án mình phụ trách và FP32,
+  bằng bootstrap ghép cặp với cùng số lần lấy mẫu và cùng hạt giống trong `config.yaml`.
+- Mỗi thành viên ước lượng độ dốc log-log của thời gian theo số ảnh, kèm khoảng tin cậy 95%.
+- TV1 viết mục 7 của báo cáo: phương pháp, giả định và khi nào khoảng tin cậy không còn đáng tin.
+
+## 9. Ghép bài, báo cáo và trình bày
+
+| Thành viên | Nhiệm vụ |
+|---|---|
+| TV1 | Chạy `scripts/run_all.py`, `scripts/run_buoc4_dai.py` và sổ tay trên một máy để lấy số liệu chung; ghép báo cáo `report/Nhom02_BaoCao.pdf`; đưa kho mã nguồn lên và nộp liên kết. |
+| TV2 | Viết phần INT8 của báo cáo; kiểm tra lại số liệu INT8 trong bản ghép. |
+| TV3 | Viết phần BF16 của báo cáo; kiểm tra lại số liệu BF16 trong bản ghép. |
+
+| Thành viên | Phần trình bày ngày 31/12/2026 |
+|---|---|
+| TV1 | Mở đầu, kết quả chính, FP16, bảng quyết định, độ bất định và hạn chế |
+| TV2 | INT8 và thí nghiệm ngoại lai (3 slide) |
+| TV3 | BF16 và so sánh dải biểu diễn với FP16 (3 slide) |
+
+Mỗi thành viên trả lời câu hỏi về phương án mình phụ trách và chuẩn bị ít nhất một câu về phần của bạn khác.
+
+## 10. Nguyên tắc chung
 
 - Mô hình MLP và bộ dữ liệu đối chứng được giữ cố định giữa các phương án.
 - Mọi tham số thí nghiệm được khai báo trong cấu hình.
@@ -156,5 +180,3 @@ của các thành viên đối với phương án riêng.
 - Hướng dẫn cài đặt, chạy và các lưu ý kỹ thuật nằm trong README.
 - Giới hạn 15 phút của pipeline tích hợp cần được kiểm chứng thực tế;
   hoàn thành phép đo cá nhân không tự đồng nghĩa đã đạt giới hạn này.
-
-**Phân công hiện dừng ở Bước 4. Các giai đoạn tiếp theo sẽ được cập nhật sau.**

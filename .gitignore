@@ -4,19 +4,23 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+.ipynb_checkpoints/
 
 # Dữ liệu: chỉ đưa ghi chú nguồn gốc lên Git (CIFAR-10 tải bằng scripts/prepare_data.py)
 data/*
 !data/README.md
 
-# Mô hình: chỉ đưa checkpoint FP32 chung; FP16/BF16/INT8 do run_all.py sinh lại
+# Mô hình: chỉ đưa checkpoint FP32, FP16/BF16/INT8 do run_all.py sinh lại
 models/*
 !models/mlp_fp32.pt
 !models/mlp_fp32.sha256
 !models/mlp_fp32.training.json
 
-# results/ được commit để mọi con số trong báo cáo truy được (đề mục 5.3, 5.6),
+# results/ được commit để mọi con số trong báo cáo truy cập được (đề mục 5.3, 5.6),
 # kể cả kết quả của scripts/run_buoc4_dai.py chạy lâu.
+
+# Lần chạy thử tốc độ trên mô hình chưa huấn luyện, không dùng trong báo cáo
+results/benchmark_mlp_*.csv
 
 *.zip
 *.tar.gz

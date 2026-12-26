@@ -43,9 +43,9 @@
   "top1_agree_pct": 99.98,
   "n_nonfinite_logits": 0,
   "times_s": [
-    63.61475369999971
+    48.369076299999506
   ],
-  "time_median_s": 63.61475369999971,
+  "time_median_s": 48.369076299999506,
   "time_std_s": 0.0,
   "time_std_ddof": 0,
   "size_bytes": 7355888,

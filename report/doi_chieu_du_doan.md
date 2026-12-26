@@ -1,11 +1,8 @@
-Đây là `report\doi_chieu_du_doan.md`, bấm nút copy rồi dán nguyên vào:
-
-````markdown
 ---
-title: "Đối chiếu dự đoán với kết quả (FP16, INT8, BF16)"
+title: "Đối chiếu dự đoán với kết quả (TV1 FP16, TV2 INT8, TV3 BF16)"
 ---
 
-Dự đoán đã được ghi trước thí nghiệm tại `report/du_doan.md`. Mỗi dòng dưới đây lấy nguyên một dự đoán trong tệp ấy và đặt cạnh số liệu đo được. Số liệu lấy từ `results/` (nguồn ghi ở cột Kết quả). Thời gian chạy phụ thuộc máy nên lấy theo `results/ket_qua.csv` của máy chốt (máy TV1).
+Dự đoán đã được ghi trước thí nghiệm tại `report/du_doan.md` và không sửa sau đó. Mỗi dòng dưới đây lấy nguyên một dự đoán trong tệp ấy và đặt cạnh số liệu đo được. Số liệu lấy từ `results/` (nguồn ghi ở cột Kết quả). Thời gian chạy phụ thuộc máy nên lấy theo `results/ket_qua.csv` của máy chốt (máy TV1).
 
 # TV1 — FP16 (24110106)
 
@@ -24,7 +21,7 @@ Dự đoán đã được ghi trước thí nghiệm tại `report/du_doan.md`. 
 
 Nguồn: `results/ket_qua.csv`, `results/fp16_summary.json`, `results/fp16_overflow/`. Dòng 4 tính từ `results/y_fp32.npy` và `results/y_fp16.npy`.
 
-Nhận xét: cả 10 dự đoán của TV1 đều đúng, nhưng phần lớn là dự đoán định tính (gần, có thể, không mặc định). Dự đoán chưa nêu con số cụ thể cho L2 hay mức chậm của FP16 trên CPU, nên đây là điểm nên nói khi trả lời mục 8 (dự đoán chưa đủ định lượng để có thể sai).
+Nhận xét: cả 10 dự đoán của TV1 đều đúng, phần lớn là dự đoán định tính (gần, có thể, không mặc định). Dự đoán chưa nêu con số cụ thể cho L2 hay mức chậm của FP16 trên CPU. Đây là hạn chế của tệp dự đoán: dự đoán chưa đủ định lượng để có thể sai.
 
 # TV2 — INT8 đối xứng per-tensor (24110014)
 
@@ -69,4 +66,24 @@ Dự đoán 9 sai nhẹ về độ lớn: kernel INT8 trên máy chốt (có AVX
 | D3 | Checkpoint ≈ 7,36 MB, khoảng 50,0% FP32 | 7.356.050 byte (50,01%) | Đúng |
 | D4a | CPU không có lệnh BF16 gốc thì BF16 chậm hơn FP32 | Máy chốt: BF16 0,870 s, FP32 0,414 s, chậm hơn 2,1 lần | Đúng |
 | D4b | CPU có lệnh BF16 gốc (AVX512-BF16/AMX) thì BF16 không chậm hơn FP32 | Máy chốt không có lệnh BF16 gốc nên không đo được | Chưa kiểm chứng |
-| D5a | Trọng số FP16 tràn ở α ≈ 5,07e5; BF16 ở α ≈
+| D5a | Trọng số FP16 tràn ở α ≈ 5,07e5; BF16 ở α ≈ 2,63e39; tỉ số ≈ 5,2e33 | FP16 506.611,4 (chia đôi); BF16 trong [2,5704; 2,6303] × 10³⁹; tỉ số ≈ 5 × 10³³ | Đúng |
+| D5b | Logits FP16 tràn khi α cỡ 10³ đến 10⁴; BF16 khi α cỡ 10³⁶ đến 10³⁷ | FP16 3.681,6; BF16 trong [1,9055; 1,9498] × 10³⁷ | Đúng (BF16 ở đầu trên) |
+| D5c | BF16 hữu hạn ở mọi α mà FP16 đã tràn, cho tới gần giới hạn FP32; FP32 cùng can thiệp tràn gần cùng mức | Logits BF16 và FP32 tràn cùng khoảng [1,9055; 1,9498] × 10³⁷; tại 10³⁸ BF16 832, FP32 832 logits không hữu hạn | Đúng |
+| D5d | Sai số tương đối logits BF16 gần như không đổi theo α (trong phạm vi 2 lần) rồi chuyển đột ngột sang không hữu hạn | BF16 2,45–2,75e-3, FP16 3,15–3,50e-4 ở mọi α còn hữu hạn | Đúng |
+| D5e | Khi cả hai cùng hữu hạn, sai số BF16 lớn hơn FP16 khoảng 8 lần | 8,2 (α = 1), 7,9 (α = 1.000), 7,7 (α = 3.630,78) | Đúng |
+| D5f | BF16 không có cắt biên khi α < 1e39; FP16 cắt biên từ α ≈ 5e5 | Đúng như vậy | Đúng |
+| D6 | BF16 an toàn về dải nhưng thua FP16 ở điều kiện thường (sai số lớn hơn 4–16 lần) | Trọng số: 8,0 lần; logits: 8,2 lần; BF16 chỉ thắng khi α > 3.681,6 | Đúng |
+
+Nguồn: `results/ket_qua.csv`, `results/ket_qua_bf16.csv`, `results/tv3_bf16_trong_so_24110043.csv`, `results/tv3_dieu_kien_do_24110043.json`, `results/tv3_can_thiep_24110043.csv`, `results/tv3_nguong_24110043.csv`.
+
+Dự đoán sai D2b: TV3 ước lượng sai số logits bằng cách cộng dồn sai số làm tròn qua 3 lớp và cho rằng phép tích vô hướng khuếch đại sai số. Thực tế sai số làm tròn của các phần tử có dấu ngẫu nhiên nên triệt tiêu một phần khi cộng (tăng theo căn bậc hai số hạng, không theo số hạng), vì vậy L2 tương đối chỉ cỡ u_BF16 × 0,66, không tới 5e-3. Tỉ số với FP16 vẫn đúng vì cùng cơ chế áp dụng cho cả hai định dạng.
+
+Ghi chú về D4b: máy chốt (Intel Core i3-1125G4) không có lệnh BF16 gốc nên D4b chưa kiểm chứng được; muốn kiểm phải chạy trên CPU có AVX512-BF16 hoặc AMX và lưu kết quả vào `results/` như một điều kiện đo riêng.
+
+# Tổng hợp cho mục 8 của báo cáo
+
+| Thành viên | Số dự đoán | Đúng | Sai | Chưa kiểm/ngoài phạm vi |
+|---|---|---|---|---|
+| TV1 FP16 | 10 | 10 | 0 | 0 |
+| TV2 INT8 | 19 | 16 | 3 | 0 |
+| TV3 BF16 | 18 | 16 | 1 | 1 (D4b) |

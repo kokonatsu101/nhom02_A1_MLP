@@ -1,7 +1,7 @@
 """Giai nen CIFAR-10 TU TEP DA TAI TAY, khong can mang, khong dung torchvision.
 
   python scripts/extract_cifar.py                      # tu tim tep .tar.gz trong data/
-  python scripts/extract_cifar.py --archive "C:/Users/ASUS/Downloads/cifar-10-python.tar.gz"
+  python scripts/extract_cifar.py --archive <duong_dan_tep_tar.gz>
 Ket qua mong doi: data/cifar-10-batches-py/ co batches.meta, data_batch_1..5, test_batch.
 """
 import argparse
