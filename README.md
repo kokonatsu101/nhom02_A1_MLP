@@ -1,6 +1,6 @@
 # Đồ án A1: Bốn định dạng số trên cùng một mô hình
 
-Nhóm 2 - 24TTH - Phương pháp số cho Khoa học Dữ liệu.
+Nhóm 2 - 24TTH_TN - Phương pháp số cho Khoa học Dữ liệu.
 
 Đồ án giữ cố định một mô hình MLP phân loại ảnh CIFAR-10 và chỉ thay cách lưu số: FP32 (đối chứng), FP16, BF16 và INT8 đối xứng per-tensor. Với mỗi định dạng, nhóm đo độ chính xác, sai số logits, thời gian suy luận và dung lượng tệp.
 
@@ -31,6 +31,7 @@ Nguồn: `results/ket_qua.csv`. Thời gian là trung vị của 5 lượt.
 - FP16 làm tròn mịn hơn BF16 khoảng 8 lần, nhưng logits tràn số khi nhân trọng số lớp cuối với α ≈ 3.682. BF16 chưa tràn ở mức đó.
 - INT8 cho tệp nhỏ nhất. Một trọng số ngoại lai lớn gấp khoảng 32 đến 40 lần `max|W|` ở `net.1` làm accuracy giảm từ 1 điểm phần trăm trở lên.
 - INT8 ở bảng trên là mô phỏng: trọng số được giải lượng tử về FP32 rồi mới tính, nên thời gian gần bằng FP32. Kernel INT8 thật của PyTorch được đo riêng trong `results/ket_qua_int8.csv`.
+- Khi cả ba định dạng chỉ làm tròn trọng số và cùng tính bằng FP32, L2 logits là 0,170 (FP16), 1,259 (BF16) và 7,454 (INT8), thứ tự không đổi. Nguồn: `results/so_sanh_trong_so.csv`.
 
 ## 3. Cài đặt
 
@@ -57,6 +58,7 @@ a32ecd1d21bf15e3daaa97aac035f2e06730a05fa027c80d0ff8c4ce89526ee1
 pytest -q
 python scripts/run_all.py --config config.yaml
 python scripts/run_buoc4_dai.py --config config.yaml
+python scripts/so_sanh_trong_so.py --config config.yaml
 ```
 
 | Lệnh | Thời gian đã đo | Sinh ra |
@@ -65,11 +67,12 @@ python scripts/run_buoc4_dai.py --config config.yaml
 | `run_all.py` | 566,0 giây (9,4 phút) | `results/ket_qua.csv` và các tệp chi tiết của từng phương án |
 | `run_buoc4_dai.py`, phần INT8 | 819,4 giây (13,7 phút) | thí nghiệm chèn ngoại lai, 10.000 ảnh |
 | `run_buoc4_dai.py`, phần BF16 | 462,7 giây (7,7 phút) | thí nghiệm nhân trọng số với α |
+| `so_sanh_trong_so.py` | dưới 1 phút | `results/so_sanh_trong_so.csv`: sai số logits khi cả ba định dạng chỉ làm tròn trọng số |
 | Sổ tay `Nhom02_DoAn.ipynb` | 5,0 phút | `results/so_tay/` |
 
-`run_buoc4_dai.py` tách riêng vì chạy lâu. Kết quả của nó đã lưu sẵn trong `results/`.
+`run_buoc4_dai.py` tách riêng vì chạy lâu. `so_sanh_trong_so.py` so ba định dạng khi chỉ làm tròn trọng số, chạy riêng, không nằm trong `run_all.py`. Kết quả của cả hai đã lưu sẵn trong `results/`.
 
-Máy đo: Intel Core i3-1125G4, RAM 8 GB, Windows 11, Python 3.12.3, PyTorch 2.5.1+cpu, 4 luồng. CPU này không có lệnh tính FP16 và BF16 gốc. Khi máy nóng, `run_all.py` từng mất 1.093,8 giây, nên để máy nghỉ vài phút trước khi chạy.
+Máy đo: Intel Core i3-1125G4, RAM 8 GB, Windows 11, Python 3.12.3, PyTorch 2.5.1+cpu, 4 luồng. CPU này không có lệnh tính FP16 và BF16 gốc. Đảm bảo máy nghỉ vài phút trước khi chạy.
 
 ### Sổ tay Jupyter
 
@@ -115,5 +118,6 @@ Mô hình được huấn luyện một lần bằng `scripts/train_fp32.py`: ML
 
 ## 8. Hạn chế đã biết
 
-- Thời gian chỉ đo trên một CPU không có lệnh FP16 và BF16 gốc, nên không suy ra được cho GPU hoặc CPU đời mới hơn.
+- Thời gian chỉ đo trên một CPU không hỗ trợ FP16 và BF16 ở phần cứng, nên không suy ra được cho GPU hoặc CPU khác.
 - Thí nghiệm nhân α của FP16 và BF16 dùng 250 ảnh đầu của tập test và một tensor (`net.5.weight`). Ngưỡng tràn tìm được chỉ áp dụng cho tập ảnh này.
+- INT8 chỉ dùng một bước lượng tử s cho cả ma trận, chưa thử mỗi hàng một bước s riêng.

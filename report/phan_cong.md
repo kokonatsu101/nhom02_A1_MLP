@@ -7,12 +7,12 @@ FP32, FP16, BF16, INT8 đối xứng trên mô hình MLP phân loại ảnh CIFA
 
 ## 1. Thành viên
 
-| Thành viên | Họ và tên | MSSV | Phương án phụ trách | Phần viết trong báo cáo |
-|---|---|---|---|---|
-| TV1 | Hồ Cao Thanh Tiến | 24110106 | FP16 | Mục 1, mục 7 và phần FP16 ở các mục 2, 3, 4, 5, 6, 8 |
-| TV2 | Nguyễn Thị Huệ Giang | 24110014 | INT8 đối xứng per-tensor | Phần INT8 ở các mục 2, 3, 4, 5, 6, 8 |
-| TV3 | Lâm Hà Quỳnh Như | 24110043 | BF16 | Phần BF16 ở các mục 2, 3, 4, 5, 6, 8 |
-| Cả nhóm | | | FP32 (đối chứng) | |
+| Thành viên | Họ và tên | MSSV | Phương án phụ trách |
+|---|---|---|---|
+| TV1 | Hồ Cao Thanh Tiến | 24110106 | FP16 |
+| TV2 | Nguyễn Thị Huệ Giang | 24110014 | INT8 đối xứng per-tensor |
+| TV3 | Lâm Hà Quỳnh Như | 24110043 | BF16 |
+| Cả nhóm | | | FP32 (đối chứng) |
 
 FP32 là đối chứng chung của cả nhóm. TV1 là người chuẩn bị và chạy baseline, nên các dòng
 FP32 trong `results/ket_qua.csv` do lượt chạy của TV1 sinh ra.
@@ -105,7 +105,6 @@ Mỗi thành viên đo phương án của mình trên cùng 10.000 ảnh test CI
 - Thời gian so sánh chính thức được đo trên cùng máy, cùng điều kiện.
 - Không chạy đồng thời các tác vụ đo nặng hoặc để máy Sleep trong lượt đo.
 - Phép thử trên tập con phải ghi rõ, không thay thế âm thầm kết quả 10.000 ảnh.
-- Dung lượng checkpoint không được gọi là RAM đỉnh khi suy luận.
 
 ## 6. Bước 4 — Thực nghiệm can thiệp tensor
 
@@ -142,6 +141,7 @@ của các thành viên đối với phương án riêng.
 | Thành viên | Nhiệm vụ | Số liệu dùng |
 |---|---|---|
 | TV1 | Giải thích sai số và tốc độ của FP16; ngưỡng tràn của trọng số và logits; dòng FP16 trong bảng ưu nhược điểm. | `results/fp16_summary.json`, `results/fp16_overflow/` |
+| TV1 | So sánh sai số logits của ba định dạng khi cùng chỉ làm tròn trọng số (`scripts/so_sanh_trong_so.py`). | `results/so_sanh_trong_so.csv` |
 | TV2 | Giải thích sai số của INT8 theo bước lượng tử `s`; thí nghiệm nghịch: một phần tử ngoại lai làm hỏng INT8; dòng INT8 trong bảng ưu nhược điểm. | `results/ket_qua_int8.csv`, `results/ket_qua_int8_ngoai_lai.csv` |
 | TV3 | Giải thích vì sao BF16 làm tròn thô hơn FP16; thí nghiệm nghịch: FP16 tràn số còn BF16 thì không; dòng BF16 trong bảng ưu nhược điểm. | `results/ket_qua_bf16.csv`, `results/ket_qua_bf16_can_thiep.csv` |
 
@@ -153,23 +153,16 @@ với kết quả trong `report/doi_chieu_du_doan.md`; `report/du_doan.md` giữ
 - Mỗi thành viên tính khoảng tin cậy 95% của hiệu Accuracy giữa phương án mình phụ trách và FP32,
   bằng bootstrap ghép cặp với cùng số lần lấy mẫu và cùng hạt giống trong `config.yaml`.
 - Mỗi thành viên ước lượng độ dốc log-log của thời gian theo số ảnh, kèm khoảng tin cậy 95%.
-- TV1 viết mục 7 của báo cáo: phương pháp, giả định và khi nào khoảng tin cậy không còn đáng tin.
+- TV1 viết phần chung ở mục 7 của báo cáo: phương pháp, giả định và khi nào khoảng tin cậy không còn đáng tin.
 
 ## 9. Ghép bài, báo cáo và trình bày
 
 | Thành viên | Nhiệm vụ |
 |---|---|
-| TV1 | Chạy `scripts/run_all.py`, `scripts/run_buoc4_dai.py` và sổ tay trên một máy để lấy số liệu chung; ghép báo cáo `report/Nhom02_BaoCao.pdf`; đưa kho mã nguồn lên và nộp liên kết. |
+| TV1 | Chạy `scripts/run_all.py`, `scripts/run_buoc4_dai.py` và sổ tay trên một máy để lấy số liệu chung; ghép và biên tập báo cáo `report/Nhom02_BaoCao.pdf`; đưa kho mã nguồn lên và nộp liên kết. |
 | TV2 | Viết phần INT8 của báo cáo; kiểm tra lại số liệu INT8 trong bản ghép. |
 | TV3 | Viết phần BF16 của báo cáo; kiểm tra lại số liệu BF16 trong bản ghép. |
 
-| Thành viên | Phần trình bày ngày 31/12/2026 |
-|---|---|
-| TV1 | Mở đầu, kết quả chính, FP16, bảng quyết định, độ bất định và hạn chế |
-| TV2 | INT8 và thí nghiệm ngoại lai (3 slide) |
-| TV3 | BF16 và so sánh dải biểu diễn với FP16 (3 slide) |
-
-Mỗi thành viên trả lời câu hỏi về phương án mình phụ trách và chuẩn bị ít nhất một câu về phần của bạn khác.
 
 ## 10. Nguyên tắc chung
 
@@ -178,5 +171,3 @@ Mỗi thành viên trả lời câu hỏi về phương án mình phụ trách v
 - Không sửa tay số liệu đầu ra.
 - Nguồn gốc dữ liệu và mô hình được ghi rõ.
 - Hướng dẫn cài đặt, chạy và các lưu ý kỹ thuật nằm trong README.
-- Giới hạn 15 phút của pipeline tích hợp cần được kiểm chứng thực tế;
-  hoàn thành phép đo cá nhân không tự đồng nghĩa đã đạt giới hạn này.
