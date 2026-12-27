@@ -1,0 +1,625 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage{lmodern}
+  \fontencoding{T5}\fontfamily{lmr}\selectfont
+  \DeclareFontShape{T5}{lmr}{m}{n}{<-> t5-lmr12}{}
+  \DeclareFontShape{T5}{lmr}{m}{sl}{<-> t5-lmro12}{}
+  \DeclareFontShape{T5}{lmr}{m}{it}{<-> t5-lmri12}{}
+  \DeclareFontShape{T5}{lmr}{bx}{n}{<-> t5-lmbx12}{}
+\else
+  \usepackage{fontspec}
+  \setmainfont{lmroman12-regular.otf}[
+    BoldFont       = lmroman12-bold.otf,
+    ItalicFont     = lmroman12-italic.otf,
+    SlantedFont    = lmromanslant12-regular.otf,
+    BoldItalicFont = lmroman10-bolditalic.otf]
+\fi
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,left=2.5cm,right=2cm,top=2.0cm,bottom=2.0cm,headheight=28pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\usepackage{tocloft}   % muc luc gon de khong tran sang trang thu hai
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftbeforeloftitleskip}{0pt}
+\renewcommand{\cftsecfont}{\bfseries}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks,unicode]{hyperref}   % lien ket khong to mau (chu den)
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\_}\makeatother
+\newcommand{\tenham}[1]{\nolinkurl{#1}}   % ten ham test, tu xuong dong o dau _
+\usepackage{xurl}   % URL ngat dong duoc o moi ky tu
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}   % moi cot X can trai, khong gian chu
+
+\setlist{itemsep=2pt,topsep=4pt}
+\makeatletter\@beginparpenalty=10000\makeatother   % tieu de khong bi tach khoi danh sach
+\newenvironment{gach}{\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt,parsep=0pt]}{\end{itemize}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+\renewcommand{\arraystretch}{1.2}
+
+
+\newcommand{\tende}{Bốn định dạng số FP32, FP16, BF16 và INT8 trên cùng một mô hình MLP phân loại ảnh CIFAR-10}
+\newcommand{\maLop}{24TTH\_TN}
+
+
+
+\newcommand{\hinh}[2]{%
+  \IfFileExists{img/#1}{\includegraphics[width=#2]{img/#1}}{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
+  \IfFileExists{../results/#1}{\includegraphics[width=#2]{../results/#1}}{%
+  \begin{tikzpicture}
+    \node[draw=gray,dashed,minimum width=#2,minimum height=0.45*#2,align=center,text=gray]
+      {Chưa có hình\\\texttt{img/\detokenize{#1}}};
+  \end{tikzpicture}}}}}
+
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Báo cáo Đồ án cuối kỳ}
+\fancyhead[R]{\small Trường Đại học Khoa học Tự nhiên -- ĐHQG-HCM\\Phương pháp số cho Khoa học Dữ liệu}
+\fancyfoot[L]{\small Nhóm 02}
+\fancyfoot[R]{\small Trang \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{%  trang muc luc / chuong cung co dau trang
+  \fancyhf{}
+  \fancyhead[L]{\small Báo cáo Đồ án cuối kỳ}
+  \fancyhead[R]{\small Trường Đại học Khoa học Tự nhiên -- ĐHQG-HCM\\Phương pháp số cho Khoa học Dữ liệu}
+  \fancyfoot[L]{\small Nhóm 02}
+  \fancyfoot[R]{\small Trang \thepage}}
+
+
+\newcommand{\khung}[3]{%
+  \par\noindent\begin{tikzpicture}
+    \node[draw=gray,dashed,minimum width=\linewidth,minimum height=#3,align=left,
+          text width=0.95\linewidth,text=gray,font=\small] {\textbf{#1 viết:} #2};
+  \end{tikzpicture}\par}
+
+
+\begin{document}
+
+
+\begin{titlepage}
+  \noindent\begin{tikzpicture}[remember picture,overlay]
+    \draw[line width=1.2pt] ([shift={(1.6cm,-1.6cm)}]current page.north west)
+          rectangle ([shift={(-1.6cm,1.6cm)}]current page.south east);
+    \draw[line width=0.4pt] ([shift={(1.75cm,-1.75cm)}]current page.north west)
+          rectangle ([shift={(-1.75cm,1.75cm)}]current page.south east);
+  \end{tikzpicture}
+  \centering
+  {\large ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\\[2pt]
+   \textbf{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\[2pt]
+   KHOA TOÁN -- TIN HỌC\par}
+  \vspace{0.8cm}
+
+  \IfFileExists{math.png}{\includegraphics[height=3.4cm]{math.png}}{%
+   \IfFileExists{img/math.png}{\includegraphics[height=3.4cm]{img/math.png}}{%
+    \framebox[3.4cm]{\rule{0pt}{3.4cm}\raisebox{1.6cm}{\small logo khoa}}}}%
+  \hspace{1.5cm}%
+  \IfFileExists{logohcmus.png}{\includegraphics[height=3.4cm]{logohcmus.png}}{%
+   \IfFileExists{img/logohcmus.png}{\includegraphics[height=3.4cm]{img/logohcmus.png}}{%
+    \framebox[3.4cm]{\rule{0pt}{3.4cm}\raisebox{1.6cm}{\small logo trường}}}}
+  \par\vspace{1cm}
+  \rule{0.8\textwidth}{0.8pt}\par\vspace{0.4cm}
+  {\LARGE Báo cáo Đồ án cuối kỳ\par}
+  \vspace{0.4cm}
+  {\Large\bfseries Đề tài: \tende\par}
+  \vspace{0.3cm}
+  \rule{0.8\textwidth}{0.8pt}\par
+  \vspace{1cm}
+  {\large\textbf{MTH10605}\\[2pt] % điền: mã môn
+   Phương pháp số cho Khoa học Dữ liệu\\[2pt]
+   Lớp: \maLop \quad -- \quad Nhóm 02\par}
+  \vspace{1cm}
+  \begin{flushleft}\hspace{1.2cm}
+  \begin{tabular}{@{}ll@{}}
+    \multicolumn{2}{@{}l}{\textbf{Sinh viên thực hiện:}}\\[2pt]
+    Hồ Cao Thanh Tiến    & 24110106\\
+    Nguyễn Thị Huệ Giang & 24110014\\
+    Lâm Hà Quỳnh Như     & 24110043\\[6pt]
+    \textbf{Giảng viên:} & ThS. Hà Minh Tuấn\\
+  \end{tabular}
+  \end{flushleft}
+  \vfill
+  TP. Hồ Chí Minh, ngày 27 tháng 12 năm 2026
+\end{titlepage}
+
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+{\setlength{\cftbeforesecskip}{14pt}% muc luc gian dong cho can mot trang
+ \setlength{\cftbeforesubsecskip}{8pt}%
+ \renewcommand{\baselinestretch}{1.3}\normalsize
+ \tableofcontents}
+\clearpage
+
+\noindent\textbf{Tóm tắt.}
+Nhóm lưu cùng một mô hình bằng bốn định dạng số rồi đo sai số, dung lượng và thời gian chạy. Mỗi định dạng có một ưu và nhược điểm riêng.
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt,parsep=0pt]\small
+  \item \textbf{Kết quả chính:} Bảng~\ref{tab:ketquachinh} (mục~3), số liệu lấy từ \texttt{results/}.
+  \item \textbf{Máy đo:} Intel Core i3-1125G4, RAM 8 GB, Windows 11, PyTorch 2.5.1 (CPU, 4 luồng).
+  \item \textbf{Chạy kết quả chính} (9,4 phút): \texttt{python scripts/run\_all.py -{}-config config.yaml}
+  \item \textbf{Phần chạy lâu} (21,4 phút): \texttt{python scripts/run\_buoc4\_dai.py}
+  \item \textbf{Sổ tay} (5,0 phút): \texttt{Nhom02\_DoAn.ipynb}
+\end{itemize}
+
+\section{Bài toán, dữ liệu và sự thật đối chứng}
+
+\textbf{Bài toán.} Mô hình gốc lưu mỗi trọng số bằng 32 bit (FP32). Để tệp nhẹ hơn, có thể lưu mỗi trọng số bằng 16 bit (FP16, BF16) hoặc 8 bit (INT8). Khi đó kết quả sai lệch bao nhiêu, và sai lệch đến từ đâu?
+
+
+\textbf{Mô hình.} Mô hình là mạng MLP $3072\to1024\to512\to10$, có hàm ReLU sau hai lớp đầu, tổng cộng 3.676.682 tham số. Mô hình nhận một ảnh và trả về 10 điểm số, gọi là \textit{logits}; loại ảnh có điểm cao nhất là dự đoán của mô hình. Ba ma trận trọng số có tên trong mã là \texttt{net.1.weight}, \texttt{net.3.weight} và \texttt{net.5.weight}, gọi tắt là net.1, net.3 và net.5. Cả bốn định dạng dùng chung checkpoint lưu tại \texttt{models/mlp\_fp32.pt}, không huấn luyện lại. 
+
+\textbf{Dữ liệu.} Tập đánh giá là 10.000 ảnh test của CIFAR-10, cùng thứ tự và cùng cách chuẩn hóa cho mọi định dạng.
+
+\textbf{Sự thật đối chứng.} Không có đáp số đúng tuyệt đối cho logits, nên nhóm lấy logits FP32 của chính mô hình này làm mốc (\texttt{results/y\_fp32.npy}; accuracy 57,71\%, cross-entropy 1,2415).
+
+\textbf{Cách đo sai số.} Gọi $y$ là logits FP32 và $\hat y$ là logits của định dạng đang xét. Nhóm dùng sai số L2 $\|\hat y-y\|_2$ và sai số L2 tương đối $\|\hat y-y\|_2/\|y\|_2$.
+
+\textbf{Biến độc lập} là định dạng số. 
+
+\textbf{Biến cố định} gồm mô hình, dữ liệu, batch 250 ảnh, 4 luồng, 2 batch khởi động, 5 lượt đo và seed 0.
+
+\section{Các phương án số học được so sánh}
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} c c *{3}{>{\raggedright\arraybackslash}X} l}
+    \toprule
+    \textbf{Định dạng} & \textbf{Bit mũ} & \textbf{Bit định trị} & \textbf{Sai số làm tròn tối đa $u$} & \textbf{Hữu hạn lớn nhất} & \textbf{Số chuẩn nhỏ nhất} & \textbf{Phụ trách}\\
+    \midrule
+    FP32 (đối chứng) & 8 & 23 & $2^{-24}\approx5{,}96\times10^{-8}$ & $3{,}4028\times10^{38}$ & $1{,}18\times10^{-38}$ & Cả nhóm\\
+    FP16 & 5 & 10 & $2^{-11}\approx4{,}88\times10^{-4}$ & 65.504 & $6{,}10\times10^{-5}$ & Tiến\\
+    BF16 & 8 & 7 & $2^{-8}\approx3{,}91\times10^{-3}$ & $3{,}3895\times10^{38}$ & $1{,}18\times10^{-38}$ & Như\\
+    INT8 per-tensor (số nguyên 8 bit, $[-127;\,127]$) & -- & -- & $s/2$ (tuyệt đối) & $127s=\max|W|$ & -- & Giang\\
+    \bottomrule
+  \end{tabularx}
+  \captionsetup{justification=centering}
+  \caption[Đặc điểm của bốn định dạng số]{Đặc điểm của bốn định dạng số.\\
+  $u$: sai số tương đối tối đa của FP32, FP16, BF16; $s$: bước lượng tử của INT8.}
+  \label{tab:dinhdang}
+\end{table}
+
+\par\smallskip\noindent\textbf{FP16.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt,parsep=0pt]
+  \item Cài đặt: \texttt{copy.deepcopy(model).half()} đổi trọng số sang FP16. Các ảnh test đưa vào mô hình cũng được đổi sang FP16 để cùng kiểu với trọng số. Logits thu được đổi về FP32 rồi so với logits FP32 gốc.
+   \item Có 10 bit định trị, nhiều hơn BF16 3 bit, nên chính xác hơn. Đổi lại chỉ có 5 bit mũ nên dễ tràn số.
+    \item Số quá lớn: FP16 chỉ lưu được tới 65.504. Số từ 65.520 trở lên bị làm tròn thành Inf, gọi là tràn số.
+  \item Số quá nhỏ: số khác 0 có độ lớn dưới $6{,}10\times10^{-5}$ vẫn lưu được nhưng kém chính xác hơn, gọi là số dưới chuẩn. Nếu nhỏ hơn nữa thì bị làm tròn về 0.
+\end{itemize}
+
+\par\smallskip\noindent\textbf{BF16.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt,parsep=0pt]
+  \item Cài đặt: \texttt{copy.deepcopy(model).bfloat16()}.
+  \item Có 8 bit mũ như FP32 nên khó tràn số. Đổi lại, chỉ có 7 bit định trị nên kém chính xác hơn FP16.
+  \item Ảnh đầu vào ép sang \texttt{torch.bfloat16}; logits đưa về FP32 rồi so với \texttt{y\_fp32.npy}.
+\end{itemize}
+
+\par\smallskip\noindent\textbf{INT8.}
+
+Lưu mỗi trọng số bằng một số nguyên $q$, và mỗi ma trận dùng chung một bước lượng tử $s$ (gọi là per-tensor):
+\[
+  s=\frac{\max|W|}{127},\qquad
+  q=\mathrm{clip}\!\left(\mathrm{round}\!\left(\frac{W}{s}\right),\,-127,\,127\right),\qquad
+  \hat W=s\,q.
+\]
+\begin{gach}
+  \item Khi cần dùng, trọng số được khôi phục thành $\hat W$. Điểm không $z=0$ vì lượng tử hóa đối xứng, nên số 0 luôn được lưu đúng bằng 0.
+  \item Các mức của INT8 cách đều nhau một bước $s$, nên mọi trọng số lệch không quá $s/2$. Trọng số có $|W|<s/2$ bị làm tròn về 0.
+  \item Chỉ trọng số của ba lớp Linear được lưu bằng INT8, kèm 3 giá trị $s$. Bias vẫn là FP32.
+  \item \textbf{INT8 mô phỏng} (cách chính, gọi tắt là INT8): khôi phục trọng số về FP32 rồi tính như bình thường. Cách này cho biết sai số do lượng tử hóa trọng số, nhưng không cho biết tốc độ thật của INT8.
+  \item \textbf{INT8 kernel}: nhân ma trận trực tiếp bằng số nguyên, dùng \nolinkurl{torch.ao.nn.quantized.dynamic.Linear} (engine x86, PyTorch 2.5.1). Cách này đổi cả giá trị trung gian giữa các lớp (activation) sang số nguyên uint8 theo từng batch, và được dùng để đo tốc độ.
+\end{gach}
+
+
+\section{Độ chính xác: sai số đo được và nguồn gốc}
+\begin{table}[!htb]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{l c >{\centering\arraybackslash}p{2.6cm} c c c c >{\centering\arraybackslash}X}
+    \toprule
+    \textbf{Định dạng} & \textbf{\shortstack{Accuracy\\(\%)}} & \textbf{\shortstack{Hiệu so FP32,\\điểm \%\\(CI 95\%)}} & \textbf{\shortstack{L2\\logits}} & \textbf{\shortstack{L2\\tương đối}} & \textbf{\shortstack{Tỉ lệ dự đoán\\giống FP32\\(\%)}} & \textbf{\shortstack{Dung lượng\\(byte)}} & \textbf{\shortstack{Thời gian\\(s)}}\\
+    \midrule
+    FP32 & 57,71 & -- & 0 & 0 & 100 & 14.709.202 & 0,480\\
+    FP16 & 57,70 & $-0{,}01$\par $[-0{,}03;\,0{,}00]$ & 0,3715 & $3{,}16\times10^{-4}$ & 99,98 & 7.355.888 & 44,26\\
+    BF16 & 57,69 & $-0{,}02$\par $[-0{,}11;\,+0{,}08]$ & 3,031 & $2{,}58\times10^{-3}$ & 99,7 & 7.356.050 & 0,870\\
+    INT8 & 57,81 & $+0{,}10$\par $[-0{,}02;\,+0{,}24]$ & 7,454 & $6{,}34\times10^{-3}$ & 99,4 & 3.685.385 & 0,414\\
+    INT8 kernel & 57,87 & -- & 17,62 & $1{,}50\times10^{-2}$ & 98,64 & 3.685.385 & 0,132\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Kết quả chính: so sánh bốn định dạng số (10.000 ảnh test)}
+  \label{tab:ketquachinh}
+\end{table}
+\begin{gach}
+   \item \textbf{Accuracy.} Cả ba khoảng tin cậy đều chứa 0 và không định dạng nào có logits Inf/NaN, nên ở điều kiện thường chưa thấy khác biệt accuracy so với FP32. \\
+   INT8 kernel chưa có khoảng tin cậy cho accuracy nên chưa kết luận.
+ 
+    \item \textbf{Sai số logits.} FP16 lệch ít nhất, kế đến là BF16 rồi INT8. FP16 và BF16 làm tròn cả trọng số lẫn activation, INT8 chỉ làm tròn trọng số. Khi cho cả ba chỉ làm tròn trọng số, thứ tự không đổi (\nolinkurl{results/so_sanh_trong_so.csv}).
+    
+    \item \textbf{Thời gian.} Cột thời gian là số giây để chạy hết 10.000 ảnh, lấy trung vị của 5 lượt đo. FP32 được đo lại trong lần chạy của từng phương án (0,480s với FP16 | 0,433s với INT8 | 0,414s với BF16), mọi tỉ số tốc độ đều so với FP32 đo cùng lần.
+\end{gach}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{l cc cc ccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{FP16}} & \multicolumn{2}{c}{\textbf{BF16}} & \multicolumn{3}{c}{\textbf{INT8}}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+    \textbf{Tensor} & \textbf{\shortstack{Số phần tử\\tràn dưới}} & \textbf{\shortstack{Sai số\\làm tròn}} & \textbf{\shortstack{Sai số\\làm tròn}} & \textbf{\shortstack{Gấp FP16\\(lần)}} & \textbf{\shortstack{Bước\\$s$}} & \textbf{\shortstack{\% phần tử\\về 0}} & \textbf{\shortstack{Sai số\\làm tròn}}\\
+    \midrule
+    net.1.weight & 4.509 & $2{,}07\times10^{-4}$ & $1{,}660\times10^{-3}$ & 8,01 & $2{,}222\times10^{-3}$ & 2,70\% & $1{,}79\times10^{-2}$\\
+    net.3.weight & 872 & $2{,}08\times10^{-4}$ & $1{,}657\times10^{-3}$ & 7,97 & $1{,}780\times10^{-3}$ & 2,42\% & $1{,}76\times10^{-2}$\\
+    net.5.weight & 13 & $2{,}10\times10^{-4}$ & $1{,}682\times10^{-3}$ & 7,99 & $1{,}018\times10^{-3}$ & 1,33\% & $1{,}01\times10^{-2}$\\
+    \bottomrule
+  \end{tabular}
+  \captionsetup{justification=centering}
+    \caption{Nguồn sai số khi chuyển trọng số từ FP32 (sai số làm tròn tính theo L2 tương đối)}
+  \label{tab:nguonsaiso}
+\end{table}
+
+\par\smallskip\noindent\textbf{FP16: Gần như toàn bộ sai số là do làm tròn.}
+\begin{gach}
+  \item Cắt biên: không có, vì trọng số lớn nhất (0,282) nhỏ hơn rất nhiều so với 65.504.
+  \item Tràn dưới: 5.394 trọng số trở thành số dưới chuẩn, trong đó chỉ 3 số về 0. Phần sai số này (L2 $1{,}26\times10^{-6}$) nhỏ hơn phần do làm tròn (L2 $1{,}39\times10^{-2}$) khoảng 10.000 lần nên không đáng kể.
+  \item Làm tròn: trừ các số dưới chuẩn, mỗi trọng số lệch tương đối nhiều nhất $4{,}880\times10^{-4}$, không vượt cận lý thuyết $u=2^{-11}\approx4{,}883\times10^{-4}$.
+  \item Logits lệch tương đối $3{,}16\times10^{-4}$, cùng cỡ với $u$. Sai số không tăng gấp ba sau ba lớp, vì các sai số làm tròn có cả dấu dương và âm nên bù trừ một phần khi cộng lại. Chỉ 2/10.000 ảnh bị đổi dự đoán.
+\end{gach}
+
+\par\smallskip\noindent\textbf{BF16: Chỉ có sai số làm tròn, lớn gấp khoảng 8 lần FP16.}
+
+\begin{gach}
+  \item Cắt biên, tràn dưới: không có, vì dải của BF16 rộng gần bằng FP32.
+  \item Làm tròn: sai số ở ba ma trận gấp FP16 lần lượt 8,01; 7,97 và 7,99 lần, sát với tỉ số lý thuyết $2^{-8}/2^{-11}=2^3=8$. Trọng số lệch tương đối nhiều nhất $3{,}891\times10^{-3}$, không vượt cận $u=2^{-8}\approx3{,}906\times10^{-3}$.
+  \item Logits: sai số L2 gấp FP16 khoảng $\dfrac{3{,}031}{0{,}3715}\approx8{,}16$ lần.
+\end{gach}
+
+\par\smallskip\noindent\textbf{INT8: Sai số phụ thuộc vào trọng số lớn nhất của ma trận.}
+\begin{gach}
+  \item Cắt biên: không có, vì $s=\dfrac{\max|W|}{127}$ nên $\left|\dfrac{W}{s}\right|\le127$ với mọi phần tử.
+  \item Làm tròn: sai số lớn nhất chia $s$ bằng 0,49999995 (net.1), sát cận $\dfrac{s}{2}$. Khi các mức cách đều nhau, sai số trung bình (RMS) xấp xỉ $s/\sqrt{12}$, nên
+  \[
+    \text{sai số tương đối}\approx\frac{\max|W|}{127\sqrt{12}\;\mathrm{RMS}(W)}.
+  \]
+  \item Sai số của net.5 nhỏ nhất vì trọng số lớn nhất của nó không cách xa các trọng số còn lại.
+  
+  \item INT8 kernel có sai số L2 gấp 2,4 lần bản mô phỏng dù dùng cùng trọng số, vì làm tròn thêm activation.
+  
+    \item Dung lượng: tệp INT8 nhẹ hơn FP32 khoảng 4 lần.
+\end{gach}
+
+\section{Độ phức tạp và chi phí}
+\begin{gach}
+  \item \textbf{Thời gian.} Mỗi ảnh tốn $2\times3.675.136=7.350.272$ phép tính, như nhau ở mọi định dạng. Vì vậy thời gian là $O(N)$, tỉ lệ với số ảnh $N$, và độ dốc log--log kỳ vọng bằng 1.
+   \item \textbf{Bộ nhớ.} Dung lượng tỉ lệ với số tham số nhân số byte mỗi tham số: FP32 dùng 4 byte, FP16 và BF16 dùng 2 byte, INT8 dùng 1 byte.
+   
+ \item \textbf{Cách đo độ dốc.} Nhóm chạy 5 cỡ $N$ từ 625 đến 10.000 ảnh, mỗi cỡ 3 lượt, và đo FP32 cùng lúc với từng phương án. Đây là lần đo riêng, khác lần đo chính ở mục 3. Khoảng tin cậy 95\% của độ dốc tính theo phân phối $t$ trên 15 điểm đo.
+\end{gach}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{l c c c >{\raggedright\arraybackslash}X l}
+    \toprule
+    \textbf{Định dạng} & \textbf{Độ dốc} & \textbf{CI 95\% độ dốc} & \textbf{Thời gian (s)} & \textbf{So với FP32 cùng lần đo} & \textbf{Phụ trách}\\
+    \midrule
+    FP32 (đo cùng FP16) & 0,930 & $[0{,}738;\,1{,}121]$ & 0,375 & 1 & Cả nhóm\\
+    FP16 & 0,984 & $[0{,}967;\,1{,}001]$ & 42,51 & chậm 113$\times$ & Tiến\\
+    BF16 & 0,964 & $[0{,}883;\,1{,}045]$ & 0,917 & chậm 3,06$\times$ & Như\\
+    INT8 mô phỏng & 0,915 & $[0{,}851;\,0{,}978]$ & 0,356 & chậm 1,09$\times$ & Giang\\
+    INT8 kernel & 0,942 & $[0{,}843;\,1{,}040]$ & 0,129 & nhanh 2,55$\times$ & Giang\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Độ dốc log--log và thời gian chạy 10.000 ảnh (đo 3 lượt, lấy trung vị)}
+  \label{tab:dodoc}
+\end{table}
+
+\begin{figure}[H]
+  \centering\hinh{hinh_do_phuc_tap.png}{0.9\textwidth}
+  \caption{Thời gian suy luận theo số ảnh $N$, thang log--log (đường đứt nét có độ dốc 1)}
+  \label{fig:dophuctap}
+\end{figure}
+Độ dốc của cả bốn định dạng đều gần 1. Lần đo này dùng để tính độ dốc, còn tốc độ thì báo cáo lấy theo lần đo chính ở mục~3. Tỉ số tốc độ giữa hai lần khác nhau vì thời gian chạy dao động giữa các lần đo.
+
+\par\smallskip\noindent\textbf{FP16.}
+\begin{gach}
+   \item Độ dốc 0,984 rất gần 1, vì mỗi lần đo kéo dài 2,8--42,5 s nên chi phí cố định (phần thời gian không phụ thuộc số ảnh) không đáng kể. FP32 đo cùng lúc chỉ mất 0,03--0,38 s mỗi lần, dễ bị nhiễu nên khoảng tin cậy rộng hơn.
+  \item Ở lần đo chính, FP16 chậm hơn FP32 92 lần (44,26 s so với 0,480 s). Số phép tính như nhau, nhưng ở lần đo độ dốc FP16 chỉ đạt khoảng 1,7 tỉ phép toán mỗi giây, còn FP32 đạt gần 200 tỉ. (Máy không hỗ trợ FP16 ở phần cứng).
+  
+\end{gach}
+\par\smallskip\noindent\textbf{BF16.}
+\begin{gach}
+    \item Độ dốc là 0,964 và khoảng tin cậy chứa 1. FP32 đo cùng lúc có độ dốc 0,903, thấp hơn 1 vì mỗi lần đo chỉ 0,024--0,30 s nên chi phí cố định chiếm phần đáng kể.
+  \item Ở lần đo chính, BF16 chậm hơn FP32 2,10 lần (0,870 s so với 0,414 s). (Máy không hỗ trợ BF16 ở phần cứng).
+\end{gach}
+\par\smallskip\noindent\textbf{INT8.}
+\begin{gach}
+ \item Bản mô phỏng có độ dốc 0,915, hơi thấp hơn 1 vì chi phí cố định chiếm tỉ lệ lớn khi ít ảnh. Tốc độ của nó gần như FP32, vì sau khi khôi phục trọng số thì vẫn nhân ma trận bằng FP32.
+  \item Bản kernel nhanh hơn FP32 3,27 lần ở lần đo chính. Ở lần đo độ dốc, kernel đạt 571 tỉ phép toán mỗi giây so với 224 tỉ của FP32.
+\end{gach}
+\section{Ưu điểm và nhược điểm}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Định dạng} & \textbf{Ưu điểm} & \textbf{Nhược điểm}\\
+    \midrule
+    FP16
+     & Chính xác nhất: logits chỉ lệch 0,032\% so với FP32 (L2 tương đối), dự đoán giống FP32 99,98\%.\par
+      Tệp mô hình nhẹ bằng một nửa FP32.
+    & Dễ tràn số: khi trọng số lớp cuối bị nhân lên khoảng 3.681,6 lần thì logits thành Inf.\par
+      Chạy chậm hơn FP32 92 lần trên máy đo.\\
+    \midrule
+    BF16
+    & Khó tràn số: trọng số lớp cuối phải nhân lên khoảng $1{,}9\times10^{37}$ lần thì logits mới bị tràn.\par
+      Tệp mô hình nhẹ bằng một nửa FP32.
+  & Kém chính xác hơn FP16: sai số logits (L2) gấp 8,16 lần, 99,70\% số ảnh có cùng dự đoán với FP32.\par
+      Chạy chậm hơn FP32 2,10 lần trên cùng một máy.\\
+    \midrule
+    INT8
+     & Tệp mô hình nhẹ nhất, khoảng {\scriptsize$\tfrac{1}{4}$} FP32.\par
+      Kernel nhanh hơn FP32 gấp 3,27 lần.
+     & Nhạy với ngoại lai: chỉ cần một trọng số lớn gấp 126--158 lần $\max|W|$ là accuracy giảm còn không quá 15\%.\par
+      Bản kernel chạy nhanh nhưng sai số logits (L2) gấp 2,4 lần bản mô phỏng.\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Ưu điểm và nhược điểm của ba định dạng}
+  \label{tab:uunhuoc}
+\end{table}
+
+
+\section{Bảng quyết định và thí nghiệm nghịch}
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{X l X}
+    \toprule
+    \textbf{Đặc tính đo được (X)} & \textbf{Chọn (Y)} & \textbf{Bằng chứng (Z)}\\
+    \midrule
+    Cần giữ nguyên logits gốc, không cần tệp nhẹ hơn, CPU không hỗ trợ FP16/BF16 ở phần cứng & FP32 & Trên máy đo, FP16 chậm hơn 92 lần và BF16 chậm hơn 2,10 lần. INT8 kernel nhanh hơn, nhưng logits lệch 1,50\%\\
+    \midrule
+        Cần tệp nhẹ hơn 2 lần với sai số nhỏ nhất, logits luôn dưới 65.520 (tính theo độ lớn), chấp nhận chạy chậm & FP16 & Logits chỉ lệch 0,032\%, nhỏ hơn BF16 8,16 lần. Trên 10.000 ảnh, logit lớn nhất của mô hình gốc là 24,07, còn cách rất xa mức tràn\\
+    \midrule
+    Cần tệp nhẹ hơn 2 lần, logits có thể vượt 65.520 & BF16 & Khi nhân trọng số lớp cuối với $\alpha$, FP16 tràn từ $\alpha\approx3.681{,}6$, còn BF16 tới $\alpha\approx1{,}9\times10^{37}$ mới tràn (Bảng~\ref{tab:nguongbf16})\\
+    \midrule
+    Cần tệp nhẹ hơn khoảng 4 lần, trọng số không có ngoại lai: $\dfrac{\max|W|}{P_{99}}<50$ & INT8 & Tệp nhẹ hơn FP32 khoảng 4 lần. Mô hình gốc có tỉ số $\max|W|/P_{99}$ từ 1,68 đến 2,79. Khi tỉ số này lên tới 53 thì accuracy đã giảm ít nhất 1 điểm \% (Bảng~\ref{tab:nghich2})\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Chọn định dạng số theo đặc tính đo được ($P_{99}$: phân vị thứ 99 của $|W|$)}
+  \label{tab:quyetdinh}
+\end{table}
+\subsection{Thí nghiệm nghịch 1: FP16 thua BF16 khi giá trị quá lớn}
+\begin{gach}
+    \item \textbf{Mục đích.} Bình thường FP16 chính xác hơn BF16 khoảng 8 lần. Thí nghiệm này tìm trường hợp ngược lại, khi FP16 bị tràn số còn BF16 thì không.
+ \item \textbf{Cách làm.} Nhân toàn bộ trọng số lớp cuối (net.5) với hệ số $\alpha$, đổi sang từng định dạng rồi chạy 250 ảnh đầu, tức 2.500 logits.
+     \item \textbf{Các mức thử.} Nhóm thử 396 mức $\alpha$ từ $1$ đến $10^{39{,}5}$. Trên toàn dải, mỗi mức gấp mức trước khoảng 3,16 lần ($10^{0{,}5}$). Gần các ngưỡng tràn, nhóm thử dày hơn, mỗi mức chỉ gấp mức trước khoảng 1,023 lần ($10^{0{,}01}$), để biết chính xác hơn tràn từ đâu.
+\end{gach}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{l ccc cc}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Số logits bị tràn (trên 2.500)}} & \multicolumn{2}{c}{\textbf{L2 tương đối}}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-6}
+    \textbf{$\alpha$} & \textbf{FP16} & \textbf{BF16} & \textbf{FP32} & \textbf{FP16} & \textbf{BF16}\\
+    \midrule
+    1 & 0 & 0 & 0 & $3{,}27\times10^{-4}$ & $2{,}68\times10^{-3}$\\
+    1.000 & 0 & 0 & 0 & $3{,}36\times10^{-4}$ & $2{,}66\times10^{-3}$\\
+    3.630,78 & 0 & 0 & 0 & $3{,}30\times10^{-4}$ & $2{,}65\times10^{-3}$\\
+    3.715,35 & \textbf{1} & 0 & 0 & -- & $2{,}58\times10^{-3}$\\
+    100.000 & 2.083 & 0 & 0 & -- & $2{,}55\times10^{-3}$\\
+    1.000.000 & 2.500 & 0 & 0 & -- & $2{,}66\times10^{-3}$\\
+    $1{,}95\times10^{37}$ & 2.500 & \textbf{1} & \textbf{1} & -- & --\\
+    $10^{38}$ & 2.500 & 832 & 832 & -- & --\\
+    \bottomrule
+  \end{tabular}
+  \caption{Số logits bị tràn (Inf/NaN) khi nhân \texttt{net.5.weight} với $\alpha$ (``--'': bị tràn nên không tính L2)}
+  \label{tab:nghich1}
+\end{table}
+\begin{figure}[H]
+  \centering\hinh{hinh_sai_so_theo_alpha.png}{0.9\textwidth}
+  \caption{Sai số tương đối của logits theo hệ số nhân $\alpha$ (các mức chưa tràn)}
+  \label{fig:alpha}
+\end{figure}
+
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Logits}} & \multicolumn{2}{c}{\textbf{Trọng số}}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Định dạng} & \textbf{Chưa tràn} & \textbf{Đã tràn} & \textbf{Chưa tràn} & \textbf{Đã tràn}\\
+    \midrule
+    FP16 & 3.630,78 & 3.715,35 & 501.187,23 & 512.861,38\\
+    BF16 & $1{,}9055\times10^{37}$ & $1{,}9498\times10^{37}$ & $2{,}5704\times10^{39}$ & $2{,}6303\times10^{39}$\\
+    FP32 & $1{,}9055\times10^{37}$ & $1{,}9498\times10^{37}$ & $2{,}6303\times10^{39}$ & $2{,}6915\times10^{39}$\\
+    \bottomrule
+  \end{tabular}
+  \caption{Hai mức $\alpha$ liền kề kẹp ngưỡng tràn của từng định dạng}
+  \label{tab:nguongbf16}
+\end{table}
+
+\begin{gach}
+  \item \textbf{FP16 tràn sớm.} Bảng~\ref{tab:nguongbf16} chỉ cho biết ngưỡng nằm giữa hai mức đã thử. Tìm kỹ hơn bằng chia đôi, logits FP16 bắt đầu tràn từ $\alpha\approx3.681{,}6$. Con số này hơi thấp hơn ước lượng $65.520/17{,}76\approx3.689$ (17,76 là logit lớn nhất trên 250 ảnh này), có thể vì chỉ trọng số được nhân $\alpha$ còn bias giữ nguyên.
+  \item \textbf{Logits tràn trước trọng số.} Bản thân trọng số tới $\alpha\approx506.611$ mới tràn, khớp với $65.520/\max|W|=65.520/0{,}12933$. Logits tràn sớm hơn khoảng 138 lần vì mỗi logit là tổng của 512 tích, nên lớn hơn từng trọng số rất nhiều (17,76 so với 0,1293). Vì vậy chỉ kiểm tra trọng số là chưa đủ.
+  \item \textbf{FP16 hỏng đột ngột.} Trước ngưỡng, sai số tương đối gần như không đổi theo $\alpha$ (Hình~\ref{fig:alpha}), vì nó phụ thuộc chủ yếu vào số bit định trị chứ không phụ thuộc độ lớn của số.
+  \item \textbf{BF16 tràn gần như cùng lúc với FP32.} Hai định dạng cùng có 8 bit mũ nên số lớn nhất gần bằng nhau ($3{,}3895\times10^{38}$ và $3{,}4028\times10^{38}$).
+\end{gach}
+
+\subsection{Thí nghiệm nghịch 2: một phần tử ngoại lai làm hỏng INT8}
+\begin{gach}
+      \item \textbf{Mục đích.} Ở điều kiện thường, tệp INT8 nhẹ hơn FP32 khoảng 4 lần mà accuracy gần như không đổi. Thí nghiệm này tìm trường hợp INT8 đoán sai nhiều trong khi FP32 vẫn dự đoán tốt.
+   \item \textbf{Cách làm.} Thay đúng một trọng số bằng $\pm k\cdot\max|W|$ ($W$ là ma trận gốc) rồi chạy 10.000 ảnh. Trọng số lớn bất thường này gọi là ngoại lai.
+    \item \textbf{Các mức thử.} Nhóm thử 36 mức $k$ từ $1$ đến $10^{3{,}5}$, mỗi mức gấp mức trước khoảng 1,26 lần ($10^{0{,}1}$). Mỗi mức được thử ở 14 vị trí đặt ngoại lai. Trong đó 12 vị trí chia đều cho ba ma trận, mỗi ma trận gồm vị trí của trọng số lớn nhất và 3 vị trí ngẫu nhiên. Hai vị trí còn lại là trọng số nối với nơ-ron không hoạt động (dead neuron), tức nơ-ron luôn bằng 0 sau ReLU.
+\end{gach}
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{l ccc c c}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{Ngoại lai tại vị trí lớn nhất}} & & \textbf{\shortstack{Nơ-ron không\\hoạt động}}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){6-6}
+    \textbf{Ma trận} & \textbf{\shortstack{Giảm\\$\ge1$ điểm \%}} & \textbf{\shortstack{Giảm\\$\ge10$ điểm \%}} & \textbf{\shortstack{Accuracy\\$\le15$\%}} & \textbf{\shortstack{$\max|W|/P_{99}$ khi\\giảm $\ge1$ điểm \%}} & \textbf{\shortstack{Giảm\\$\ge1$ điểm \%}}\\
+    \midrule
+    net.1.weight & 39,8 & 63,1 & 126 & 111,1 & --\\
+    net.3.weight & 39,8 & 79,4 & 158 & 103,5 & 50,1\\
+    net.5.weight & 31,6 & 79,4 & 158 & 53,0 & 31,6\\
+    \bottomrule
+  \end{tabular}
+  \caption{Mức $k$ nhỏ nhất đã thử làm accuracy INT8 giảm tới từng ngưỡng}
+  \label{tab:nghich2}
+\end{table}
+\begin{figure}[H]
+  \centering\hinh{hinh_ngoai_lai_int8.png}{0.9\textwidth}
+  \caption{Accuracy khi thay một phần tử bằng $k\cdot\max|W|$}
+  \label{fig:ngoailai}
+\end{figure}
+
+\begin{gach}
+   \item \textbf{Kết quả.} Accuracy của INT8 gần như không đổi tới $k\approx25$, rồi giảm nhanh xuống khoảng 10\%, ngang với đoán ngẫu nhiên. Ví dụ ở net.1 với $k=126$, INT8 chỉ còn 12,55\%, trong khi FP32 có cùng ngoại lai vẫn đạt 57,35\%.
+  \item \textbf{Cơ chế.} Bước $s$ tính theo trọng số lớn nhất, nên ngoại lai làm $s$ tăng $k$ lần. Khi đó mọi trọng số nhỏ hơn một nửa bước mới đều bị làm tròn về 0.
+  \item \textbf{Kiểm chứng.} Đặt ngoại lai vào trọng số nối với nơ-ron không hoạt động (Bảng~\ref{tab:nghich2}, cột cuối), FP32 giữ nguyên 57,71\% nhưng INT8 vẫn giảm còn 10,00\%. 
+  \item \textbf{Kết luận:} INT8 hỏng vì bước $s$ bị kéo giãn, không phải vì giá trị ngoại lai.
+\end{gach}
+
+\section{Định lượng bất định}
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{l c c c c}
+    \toprule
+    \textbf{Định dạng} & \textbf{\shortstack{Hiệu so FP32\\(điểm \%)}} & \textbf{CI 95\%} & \textbf{\shortstack{Số ảnh từ\\sai thành đúng}} & \textbf{\shortstack{Số ảnh từ\\đúng thành sai}}\\
+    \midrule
+    FP16 & $-0{,}01$ & $[-0{,}03;\,0{,}00]$ & 0 & 1\\
+    BF16 & $-0{,}02$ & $[-0{,}11;\,+0{,}08]$ & 11 & 13\\
+    INT8 & $+0{,}10$ & $[-0{,}02;\,+0{,}24]$ & 26 & 16\\
+    \bottomrule
+  \end{tabular}
+  \caption{Chênh lệch accuracy so với FP32 và khoảng tin cậy 95\%}
+  \label{tab:ci}
+\end{table}
+\begin{gach}
+  \item \textbf{Kết luận.} Cả ba khoảng tin cậy đều chứa 0, nên chưa có bằng chứng định dạng nào làm accuracy khác FP32.
+   \item \textbf{Phương pháp.} Nhóm dùng bootstrap ghép cặp: lấy ngẫu nhiên có hoàn lại 10.000 ảnh từ tập test, tính lại chênh lệch accuracy, và lặp 2.000 lần với seed 0. Khoảng tin cậy 95\% là khoảng từ phân vị 2,5\% đến 97,5\% của các chênh lệch này. Mỗi lần, hai định dạng dùng cùng một bộ ảnh để loại phần dao động chung.
+  \item \textbf{Giả định.} Các ảnh test độc lập, cùng phân phối và đại diện cho dữ liệu cần suy rộng.
+    \item \textbf{Khi nào kém tin cậy.} Chênh lệch accuracy chỉ đến từ những ảnh mà hai định dạng cho kết quả đúng/sai khác nhau. Nếu có quá ít ảnh như vậy thì khoảng tin cậy không còn chắc chắn, ví dụ FP16 chỉ có 1 ảnh. Khoảng này cũng không áp dụng được cho dữ liệu khác CIFAR-10, và không tính đến việc huấn luyện lại mô hình hay đổi máy.
+  \item \textbf{Tái lập.} Chạy \texttt{run\_all.py} hai lần cho \texttt{ket\_qua.csv} giống hệt nhau ở mọi cột trừ thời gian.
+\end{gach}
+
+\section{Hạn chế, dự đoán sai và điều sẽ làm khác}
+% Đối chiếu report/du_doan.md; bảng đầy đủ ở report/doi_chieu_du_doan.md.
+\textbf{Nhóm ghi dự đoán trước khi đo.} 
+
+\textbf{FP16.} Không có dự đoán sai, nhưng phần lớn là định tính nên khó kiểm chứng chặt chẽ.
+
+\textbf{INT8 và BF16.} Các dự đoán sai hoặc chưa kiểm chứng:
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\textwidth}{l X X X}
+    \toprule
+    & \textbf{Dự đoán} & \textbf{Đo được} & \textbf{Vì sao lệch}\\
+    \midrule
+     \textbf{INT8} & ``Giảm vài điểm \% quanh $k\approx10$'' & Ở $k=10$ chỉ giảm tối đa 0,12 điểm \%. Tới $k\approx32$--40 mới giảm ít nhất 1 điểm \% & Mô hình chịu được việc mất nhiều trọng số nhỏ. Ở $k=20$, gần 50\% trọng số net.1 về 0 mà accuracy gần như không đổi\\
+    \cmidrule(l){2-4}
+    & ``net.5 cần $k$ lớn hơn khoảng 1,7 lần'' & net.5 giảm 1 điểm \% sớm hơn net.1 ($k=31{,}6$ so với 39,8) & Net.5 là lớp cuối, không còn lớp nào phía sau bù lại sai số\\
+    \cmidrule(l){2-4}
+    & ``Kernel INT8 nhanh hơn 1,2--3 lần'' & Nhanh hơn 3,27 lần & CPU có lệnh riêng (AVX512-VNNI) để nhân và cộng nhiều số nguyên 8 bit cùng lúc, nên nhanh hơn\\
+    \midrule
+    \textbf{BF16} & L2 tương đối của logits từ $5\times10^{-3}$ đến $3\times10^{-2}$ & $2{,}58\times10^{-3}$, chỉ bằng khoảng một nửa mức thấp nhất đã dự đoán & Sai số làm tròn có cả âm và dương nên bù trừ một phần qua ba lớp\\
+    \cmidrule(l){2-4}
+    & CPU có lệnh BF16 gốc thì BF16 không chậm hơn FP32 & Chưa kiểm chứng & Máy đo không hỗ trợ BF16 ở phần cứng\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Các dự đoán sai hoặc chưa kiểm chứng}
+  \label{tab:dudoansai}
+\end{table}
+
+\par\smallskip\noindent\textbf{Hạn chế.}
+\begin{gach}
+   \item Thời gian chỉ đo trên một CPU không hỗ trợ FP16 và BF16 ở phần cứng, nên không suy ra được cho GPU hoặc CPU khác.
+  \item Thí nghiệm nhân $\alpha$ chỉ dùng 250 ảnh đầu của tập test và một ma trận (net.5.weight). Ngưỡng tràn tìm được chỉ áp dụng cho tập ảnh này. 
+  \item INT8 chỉ dùng một bước $s$ cho cả ma trận, chưa thử mỗi hàng một bước $s$ riêng.
+\end{gach}
+\par\smallskip\noindent\textbf{Hướng cải thiện.}
+\begin{gach}
+  \item Ghi mọi dự đoán bằng khoảng số cụ thể để dễ kiểm chứng đúng hay sai.
+  \item Thử INT8 với mỗi hàng một bước $s$ riêng (per-channel), để một ngoại lai chỉ ảnh hưởng tới hàng chứa nó.
+  \item Thử tính $s$ theo $P_{99}$ thay vì trọng số lớn nhất, để ngoại lai không làm $s$ bị kéo giãn.
+  \item Tìm ngưỡng tràn của BF16 bằng chia đôi như đã làm với FP16.
+  \item Đo thời gian nhiều lượt hơn và đo thêm trên một máy hỗ trợ FP16, BF16 ở phần cứng.
+\end{gach}
+
+\label{trang:hetnoidung}
+
+\appendix
+
+\section{Phân công nhiệm vụ}
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.3cm} X X}
+    \toprule
+    \textbf{MSSV} & \textbf{Họ tên} & \textbf{Phương án và mã nguồn} & \textbf{Phần báo cáo}\\
+    \midrule
+    24110106 & Hồ Cao Thanh Tiến & FP16 (\nolinkurl{src/tv1_fp16.py}, \nolinkurl{scripts/so_sanh_trong_so.py}) & Mục 1, phần FP16 ở mục 2--8, chỉnh sửa báo cáo\\
+    \midrule
+    24110014 & Nguyễn Thị Huệ Giang & INT8 (\nolinkurl{src/tv2_int8.py}) & Phần INT8 ở mục 2--8\\
+    \midrule
+    24110043 & Lâm Hà Quỳnh Như & BF16 (\nolinkurl{src/tv3_bf16.py}) & Phần BF16 ở mục 2--8\\
+    \midrule
+    \multicolumn{2}{l}{Cả nhóm} & FP32 đối chứng & Bảng quyết định (mục 6), hạn chế (mục 8)\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Phân công nhiệm vụ}
+  \label{tab:phancong}
+\end{table}
+\section{Khai báo sử dụng trí tuệ nhân tạo (AI)}
+Trong quá trình làm đồ án, nhóm có dùng Claude (Anthropic) để viết, rà soát mã và số liệu, góp ý sửa lỗi và trình bày. Nhóm chịu trách nhiệm về tính chính xác của mã nguồn, số liệu và nội dung.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} X X}
+    \toprule
+    \textbf{Giai đoạn} & \textbf{Mục đích sử dụng} & \textbf{Cách nhóm kiểm tra}\\
+    \midrule
+    Mã nguồn & Hỗ trợ viết, rà soát mã & Mỗi thành viên đọc và chạy lại phần mã của phương án mình phụ trách; kiểm thử bằng \texttt{pytest}\\
+    \midrule
+    Số liệu & Đối chiếu số trong báo cáo với \texttt{results/} & Số liệu trong báo cáo lấy từ \texttt{results/}\\
+    \midrule
+    Báo cáo và slide & Sửa định dạng LaTeX & Nhóm đọc lại và chỉnh từng đoạn\\
+    \bottomrule
+  \end{tabularx}
+  \caption{Khai báo công cụ AI được sử dụng trong đồ án}
+  \label{tab:ai}
+\end{table}
+
+\noindent Cách nhóm kiểm soát phần do AI hỗ trợ:
+\begin{itemize}
+  \item Thí nghiệm do nhóm chạy trên máy.
+   \item Dự đoán trong \texttt{report/du\_doan.md} được ghi trước khi có số liệu chính thức. Sau khi gộp dự đoán của ba thành viên, nhóm sửa định dạng, không đổi nội dung dự đoán. 
+  \item Mọi commit và push do thành viên nhóm thực hiện.
+\end{itemize}
+\begin{center}
+  \textbf{--- HẾT ---}
+\end{center}
+
+\end{document}
